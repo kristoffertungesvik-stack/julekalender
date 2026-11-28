@@ -403,31 +403,38 @@
   function forhandsvis(d, knapp) {
     const l = data.luker[d];
     sisteKnapp = knapp;
-    $("segl").textContent = d;
-    $("kort-meta").textContent = datotekst(d).replace(" des", " desember") + " · " + K.TYPAR[l.type];
-    $("kort-tittel").innerHTML = K.fyll(l.tittel || "");
-    $("kort-innhald").innerHTML = K.innhald(d, l, { fra: data.fra, utkast: true, bileteSrc: (x) => bileteSrc(x, d) });
-    $("kort").scrollTop = 0;
+    $("ark-eyebrow").innerHTML = "Luke " + d + " <span>· " + K.esc(datotekst(d).replace(" des", " desember")) + "</span>";
+    $("ark-tittel").innerHTML = K.fyll(l.tittel || "");
+    $("ark-innhald").innerHTML = K.innhald(d, l, { fra: data.fra, utkast: true, bileteSrc: (x) => bileteSrc(x, d) });
+    $("ark-rull").scrollTop = 0;
+    $("ark").style.setProperty("--dra", "0px");
     const slor = $("slor");
     slor.hidden = false;
-    requestAnimationFrame(() => slor.classList.add("vis"));
-    document.body.style.overflow = "hidden";
-    $("lukk").focus();
+    requestAnimationFrame(() => requestAnimationFrame(() => slor.classList.add("vis")));
+    document.documentElement.style.overflow = "hidden";
+    $("lukk").focus({ preventScroll: true });
   }
   function lukk() {
     const slor = $("slor");
     if (slor.hidden) return;
     slor.classList.remove("vis");
-    setTimeout(() => { slor.hidden = true; $("kort-innhald").innerHTML = ""; }, 260);
-    document.body.style.overflow = "";
+    setTimeout(() => { slor.hidden = true; $("ark-innhald").innerHTML = ""; }, 480);
+    document.documentElement.style.overflow = "";
     if (sisteKnapp) sisteKnapp.focus();
   }
+  $("lukk").innerHTML = K.symbol("lukk", "symbol", 2.6);
   $("lukk").addEventListener("click", lukk);
+  K.draForALukke($("ark"), $("ark-handtak"), lukk);
   $("slor").addEventListener("click", (e) => { if (e.target === e.currentTarget) lukk(); });
   document.addEventListener("keydown", (e) => {
     if ($("slor").hidden) return;
     if (e.key === "Escape") lukk();
-    if (e.key === "Tab") { e.preventDefault(); $("lukk").focus(); }
+    if (e.key === "Tab") {
+      const f = [...$("ark").querySelectorAll("button, a[href]")].filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
   });
 
   /* ---------- Lagring ---------- */

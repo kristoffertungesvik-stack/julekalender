@@ -17,11 +17,21 @@
   const IKON = {
     melding: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
     dikt: '<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6.6v13"/>',
-    minne: '<rect x="4.5" y="3.5" width="15" height="17" rx="1.2"/><rect x="6.8" y="5.8" width="10.4" height="9.4" rx=".4"/>',
+    minne: '<rect x="3.5" y="5.5" width="17" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.7"/><path d="M20.5 16l-4.6-4.6a1.2 1.2 0 0 0-1.7 0L7 18.6"/>',
     kupong: '<path d="M3.5 7.5h17v3a1.8 1.8 0 0 0 0 3.6v3.4h-17v-3.4a1.8 1.8 0 0 0 0-3.6z"/><path d="M14.5 8v9.5" stroke-dasharray="1.4 1.9"/>',
-    oppgave: '<path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>',
+    oppgave: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
     song: '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/>',
-    brev: '<rect x="3.5" y="6" width="17" height="12.5" rx="1.5"/><path d="M4 7l8 6 8-6"/>'
+    brev: '<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="M4 7.5l8 5.8 8-5.8"/>'
+  };
+
+  const SYMBOL = {
+    laas: '<rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    lukk: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    venstre: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+    hogre: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+    hake: '<path d="M5.5 12.5l4.2 4.2L18.5 8"/>',
+    snoflak: '<path d="M12 2.8v18.4M4 7.4l16 9.2M4 16.6l16-9.2"/><path d="M9.6 4.6L12 6.6l2.4-2M9.6 19.4l2.4-2 2.4 2M4.6 10.6l2.9-1-.6-3M19.4 13.4l-2.9 1 .6 3M4.6 13.4l2.9 1-.6 3M19.4 10.6l-2.9-1 .6-3"/>',
+    gave: '<rect x="3.5" y="8.5" width="17" height="4" rx="1.2"/><path d="M5 12.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7M12 8.5V21"/><path d="M12 8.5S10.6 4 8.2 4a2.25 2.25 0 0 0 0 4.5zM12 8.5S13.4 4 15.8 4a2.25 2.25 0 0 1 0 4.5z"/>'
   };
 
   /* Felta som høyrer til kvar type (brukt til å sjekke kva som manglar) */
@@ -86,27 +96,47 @@
   function linjer(s) {
     return String(s || "").split("\n").map((t) => t.trim()).filter(Boolean);
   }
-  function ikon(type) {
-    return '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IKON[type] || IKON.melding) + "</svg>";
+  function svg(innhald, klasse, strek) {
+    return '<svg class="' + (klasse || "ikon") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (strek || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + innhald + "</svg>";
   }
+  function ikon(type) { return svg(IKON[type] || IKON.melding); }
+  function symbol(namn, klasse, strek) { return svg(SYMBOL[namn] || "", klasse || "symbol", strek || 2.2); }
+
   function spotifyEmbed(url) {
     const m = String(url || "").match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
     return m ? "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?utm_source=generator" : null;
   }
 
+  /* Avkryssa oppgåver blir hugsa i nettlesaren */
+  const GJORT = "julekalender-gjort";
+  function lesGjort() {
+    try { return new Set(JSON.parse(localStorage.getItem(GJORT) || "[]")); } catch (e) { return new Set(); }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".gjeremal");
+    if (!b) return;
+    const pa = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(pa));
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (b.dataset.forhandsvis) return;
+    const s = lesGjort();
+    pa ? s.add(Number(b.dataset.dag)) : s.delete(Number(b.dataset.dag));
+    try { localStorage.setItem(GJORT, JSON.stringify([...s])); } catch (err) { /* ingen lagring */ }
+  });
+
   function bilete(l, o) {
     const src = o.bileteSrc ? o.bileteSrc(l) : l.bilete;
     const tekst = l.bildetekst ? "<figcaption>" + fyll(l.bildetekst) + "</figcaption>" : "";
     if (src) {
-      return '<figure class="polaroid"><img src="' + esc(src) + '" alt="' + esc(String(l.bildetekst || "").replace(/[\[\]]/g, "")) + '">' + tekst + "</figure>";
+      return '<figure class="foto-ramme"><img src="' + esc(src) + '" alt="' + esc(String(l.bildetekst || "").replace(/[\[\]]/g, "")) + '">' + tekst + "</figure>";
     }
     if (o.utkast && (l.type === "minne" || l.bildetekst)) {
-      return '<figure class="polaroid"><div class="foto"><span>Bilete manglar</span></div>' + tekst + "</figure>";
+      return '<figure class="foto-ramme"><div class="foto-tom">' + svg(IKON.minne) + "<span>Bilete manglar</span></div>" + tekst + "</figure>";
     }
     return l.bildetekst ? '<p class="bildetekst">' + fyll(l.bildetekst) + "</p>" : "";
   }
 
-  /* Lagar HTML-innhaldet i kortet for éi luke. o = { fra, utkast, bileteSrc } */
+  /* Lagar HTML-innhaldet i arket for éi luke. o = { fra, utkast, bileteSrc } */
   function innhald(dag, l, o) {
     o = o || {};
     let h = bilete(l, o);
@@ -114,7 +144,7 @@
       case "melding": {
         h += avsnitt(l.tekst);
         const li = linjer(l.liste);
-        if (li.length) h += '<ol class="liste">' + li.map((t) => "<li>" + fyll(t) + "</li>").join("") + "</ol>";
+        if (li.length) h += '<ol class="liste">' + li.map((t, i) => '<li><span class="n">' + (i + 1) + "</span><span>" + fyll(t) + "</span></li>").join("") + "</ol>";
         h += avsnitt(l.etter);
         break;
       }
@@ -130,21 +160,34 @@
         h += avsnitt(l.tekst);
         break;
       case "kupong":
-        h += '<div class="kupong"><div class="kupong-rad"><span>Kupong</span><span>Nr. ' + String(dag).padStart(2, "0") + "</span></div>" +
-          avsnitt(l.tekst) +
-          (l.gjeld ? '<p class="kupong-gjeld"><span>Gjeld</span> ' + fyll(l.gjeld) + "</p>" : "") +
+        h += '<div class="pass">' +
+            '<div class="pass-topp"><span class="pass-merke">' + svg(IKON.kupong) + "Kupong</span><span>Nr. " + String(dag).padStart(2, "0") + "</span></div>" +
+            '<div class="pass-hovud">' + avsnitt(l.tekst) + "</div>" +
+            '<div class="pass-felt">' +
+              (l.gjeld ? '<div><p class="pass-etikett">Gjeld</p><p class="pass-verdi">' + fyll(l.gjeld) + "</p></div>" : "") +
+              '<div><p class="pass-etikett">Frå</p><p class="pass-verdi">' + esc(o.fra || "") + "</p></div>" +
+            "</div>" +
+            '<div class="pass-perf" aria-hidden="true"></div>' +
+            '<div class="strekkode" aria-hidden="true"><span></span><small>JUL ' + String(dag).padStart(2, "0") + " · " + esc(String(o.fra || "").toUpperCase()) + "</small></div>" +
           "</div>" +
           '<p class="smaatekst">Vis fram kupongen til ' + esc(o.fra || "meg") + " når du vil bruke han.</p>";
         break;
-      case "oppgave":
-        h += '<div class="oppdrag"><p class="etikett">Dagens oppgåve</p>' + avsnitt(l.tekst) + "</div>";
+      case "oppgave": {
+        const deler = String(l.tekst || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+        const gjort = !o.utkast && lesGjort().has(Number(dag));
+        h += '<p class="gruppe-tittel">Dagens oppgåve</p>' +
+          '<div class="paaminning">' +
+            '<button type="button" class="gjeremal" data-dag="' + dag + '"' + (o.utkast ? ' data-forhandsvis="1"' : "") + ' aria-pressed="' + gjort + '" aria-label="Merk oppgåva som gjort">' + symbol("hake", "hake", 3) + "</button>" +
+            '<div class="paaminning-tekst">' + deler.map((t) => "<p>" + fyll(t).replace(/\n/g, "<br>") + "</p>").join("") + "</div>" +
+          "</div>";
         break;
+      }
       case "song": {
         const embed = spotifyEmbed(l.url);
         if (embed) {
           h += '<iframe class="spotify" src="' + esc(embed) + '" title="' + esc(l.songtittel || "Song") + '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
         } else {
-          h += '<div class="plate"><div class="vinyl" aria-hidden="true"></div><div><p class="song-tittel">' + fyll(l.songtittel || "") +
+          h += '<div class="musikk"><div class="cover" aria-hidden="true">' + svg(IKON.song) + '</div><div><p class="song-tittel">' + fyll(l.songtittel || "") +
             '</p><p class="song-artist">' + fyll(l.artist || "") + "</p></div></div>";
         }
         h += avsnitt(l.tekst);
@@ -156,11 +199,36 @@
         break;
       }
       case "brev":
-        h += avsnitt(l.tekst);
-        if (l.signatur) h += '<p class="signatur">' + fyll(l.signatur) + "</p>";
+        h += '<div class="brev">' + avsnitt(l.tekst) + (l.signatur ? '<p class="signatur">' + fyll(l.signatur) + "</p>" : "") + "</div>";
         break;
     }
     return h;
+  }
+
+  /* Arket glid ned når ein dreg i handtaket */
+  function draForALukke(ark, handtak, lukk) {
+    let startY = null, dy = 0, t0 = 0;
+    handtak.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      startY = e.clientY; dy = 0; t0 = performance.now();
+      ark.classList.add("drar");
+      try { handtak.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+    });
+    handtak.addEventListener("pointermove", (e) => {
+      if (startY === null) return;
+      dy = Math.max(0, e.clientY - startY);
+      ark.style.setProperty("--dra", dy + "px");
+    });
+    const slepp = () => {
+      if (startY === null) return;
+      const fart = dy / Math.max(1, performance.now() - t0);
+      startY = null;
+      ark.classList.remove("drar");
+      if (dy > 110 || (dy > 30 && fart > 0.6)) lukk();
+      else ark.style.setProperty("--dra", "0px");
+    };
+    handtak.addEventListener("pointerup", slepp);
+    handtak.addEventListener("pointercancel", slepp);
   }
 
   /* Liste over det som manglar i ei luke (brukt i admin) */
@@ -192,5 +260,5 @@
     return ut;
   }
 
-  window.Kort = { TYPAR, VEKEDAG, FELT, STANDARD, esc, fyll, ikon, innhald, manglar, normaliser };
+  window.Kort = { TYPAR, VEKEDAG, FELT, STANDARD, esc, fyll, ikon, symbol, innhald, manglar, normaliser, draForALukke };
 })();

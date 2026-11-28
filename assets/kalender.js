@@ -1,4 +1,4 @@
-/* Kalendersida: les innhaldet, teikn tavla, opne luker og vis korta. */
+/* Kalendersida: les innhaldet, bygg flisene, opne luker og vis arket. */
 (function () {
   "use strict";
 
@@ -6,16 +6,13 @@
   const $ = (id) => document.getElementById(id);
   const redusert = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ADMIN_NOKKEL = "julekalender-admin";
-
-  /* Plasseringa av lukene i rutenettet. Luke 24 er dobbel; "tom" er ein ledig rute i biletet. */
-  const REKKJE = [14, 3, 21, 8, 1, 17, 11, 24, 6, 19, 2, "tom", 9, 13, 22, 5, 16, 10, 20, 4, 15, 7, 23, 12, 18];
+  const RING = 2 * Math.PI * 33;
 
   let data = K.normaliser(K.STANDARD);
   let AAR = data.aar;
   let opna = new Set();
   let forhandsvis = false;
   let sisteKnapp = null;
-  let aktivDag = null;
 
   const erForhandsvising = !!window.JULEKALENDER_FORHANDSVIS;
   const erAdmin = (function () {
@@ -23,14 +20,14 @@
     catch (e) { return false; }
   })();
 
-  /* ---------- Lagring av opna luker (berre i denne nettlesaren) ---------- */
+  /* ---------- Opna luker blir hugsa i denne nettlesaren ---------- */
   const nokkel = () => "julekalender-" + AAR + "-opna";
   function lesOpna() {
     try { const r = localStorage.getItem(nokkel()); return new Set(r ? JSON.parse(r) : []); }
     catch (e) { return new Set(); }
   }
   function lagreOpna() {
-    try { localStorage.setItem(nokkel(), JSON.stringify([...opna])); } catch (e) { /* privat modus o.l. */ }
+    try { localStorage.setItem(nokkel(), JSON.stringify([...opna])); } catch (e) { /* privat modus */ }
   }
 
   /* ---------- Dato ---------- */
@@ -38,72 +35,69 @@
   const opningstid = (d) => new Date(AAR, 11, d);
   const erOpen = (d) => forhandsvis || new Date() >= opningstid(d);
   const tilstand = (d) => (opna.has(d) ? "opna" : erOpen(d) ? "klar" : "last");
+  const talOpna = () => [...opna].filter((x) => x >= 1 && x <= 24).length;
   function dagensLuke() {
     const n = new Date();
     return n.getFullYear() === AAR && n.getMonth() === 11 && n.getDate() <= 24 ? n.getDate() : null;
   }
   const stor = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  function datotekst(d) {
-    return stor(K.VEKEDAG[opningstid(d).getDay()]) + " " + d + ". desember";
-  }
+  const datotekst = (d) => stor(K.VEKEDAG[opningstid(d).getDay()]) + " " + d + ". desember";
   function varigheit(ms) {
     const min = Math.max(1, Math.ceil(ms / 60000));
     const d = Math.floor(min / 1440), t = Math.floor((min % 1440) / 60), m = min % 60;
-    if (d >= 1) return d + (d === 1 ? " dag" : " dagar") + (t ? " og " + t + " t" : "");
-    if (t >= 1) return t + " t " + m + " min";
+    if (d >= 1) return d + (d === 1 ? " dag" : " dagar") + (t ? " " + t + " t" : "");
+    if (t >= 1) return t + " t" + (m ? " " + m + " min" : "");
     return m + " min";
   }
+  const vibrer = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
 
   /* ---------- Bygg sida ---------- */
   function bygg() {
     document.title = "Julekalender til " + data.namn;
+    $("overtittel").textContent = "Desember " + AAR;
     $("til").textContent = "til " + data.namn;
-    $("fra").textContent = "Frå " + data.fra + " · Desember " + AAR;
+    $("lukk").innerHTML = K.symbol("lukk", "symbol", 2.6);
 
     if (erAdmin || erForhandsvising) {
-      $("adminlinje").hidden = false;
+      $("verktoy").hidden = false;
       if (erForhandsvising) {
-        $("admintekst").innerHTML = "<strong>Førehandsvising.</strong> Her kan du opne alle lukene for å sjå korleis dei ser ut.";
+        $("verktoy-merk").textContent = "Førehandsvising: slå på «Opne alle» for å sjå alle lukene.";
         $("tiladmin").remove();
         $("forhandsvis").checked = true;
         forhandsvis = true;
       }
     }
 
-    const prikkar = $("framdrift");
-    for (let i = 1; i <= 24; i++) {
-      const p = document.createElement("span");
-      p.className = "prikk";
-      prikkar.append(p);
-    }
-
     const grid = $("kalender");
-    for (const p of REKKJE) {
-      if (p === "tom") {
-        const t = document.createElement("div");
-        t.className = "tom";
-        t.setAttribute("aria-hidden", "true");
-        grid.append(t);
-        continue;
-      }
-      const l = luke(p);
+    for (let d = 1; d <= 24; d++) {
+      const l = luke(d);
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "luke" + (p === 24 ? " luke--stor" : "");
-      b.dataset.dag = p;
+      b.className = "luke" + (d === 24 ? " luke--stor" : "");
+      b.dataset.dag = d;
       b.innerHTML =
-        '<span class="innside" aria-hidden="true">' + K.ikon(l.type) +
-        '<span class="inn-nr">' + p + '</span><span class="inn-type">' + K.TYPAR[l.type] + "</span></span>" +
-        '<span class="blad" aria-hidden="true"><span class="merke">' + p + "</span>" +
-        (p === 24 ? '<span class="under">Julaftan</span>' : "") + "</span>";
+        (l.bilete ? '<span class="foto" aria-hidden="true"></span>' : "") +
+        '<span class="glyf" aria-hidden="true">' + (d === 24 ? K.symbol("gave", "ikon", 1.8) : K.ikon(l.type)) + "</span>" +
+        '<span class="lite-nr" aria-hidden="true">' + d + "</span>" +
+        '<span class="nr" aria-hidden="true">' + d + "</span>" +
+        K.symbol("laas", "laas", 2.4) +
+        (d === 24 ? '<span class="under" aria-hidden="true">Julaftan</span>' : "");
       if (l.bilete) {
-        const inn = b.querySelector(".innside");
-        inn.classList.add("har-foto");
-        inn.style.backgroundImage = 'url("' + String(l.bilete).replace(/"/g, "%22") + '")';
+        b.classList.add("har-foto");
+        b.querySelector(".foto").style.backgroundImage = 'url("' + String(l.bilete).replace(/"/g, "%22") + '")';
       }
-      b.addEventListener("click", () => trykk(p, b));
+      b.addEventListener("click", () => trykk(d, b));
       grid.append(b);
     }
+    const p = document.createElement("div");
+    p.className = "pynt";
+    p.setAttribute("aria-hidden", "true");
+    p.innerHTML = K.symbol("snoflak", "symbol", 1.6);
+    grid.append(p);
+
+    const fram = $("ring-fram");
+    fram.style.strokeDasharray = RING;
+    fram.style.strokeDashoffset = RING;
     oppdater();
   }
 
@@ -114,51 +108,68 @@
       const st = tilstand(d);
       b.dataset.state = st;
       b.dataset.idag = String(d === idag);
-      b.setAttribute("aria-label", "Luke " + d + (st === "opna" ? ", opna: " + (luke(d).tittel || "") : st === "klar" ? ", klar til å opnast" : ", opnar " + d + ". desember"));
+      b.setAttribute("aria-label", "Luke " + d + (st === "opna" ? ", opna: " + String(luke(d).tittel || "").replace(/[\[\]]/g, "") : st === "klar" ? ", klar til å opnast" : ", låst til " + d + ". desember"));
     });
-    const prikkar = $("framdrift").children;
-    for (let i = 0; i < 24; i++) {
-      const st = tilstand(i + 1);
-      prikkar[i].className = "prikk" + (st === "opna" ? " opna" : st === "klar" ? " klar" : "");
-    }
-    oppdaterStatus();
+    oppdaterWidget();
   }
 
-  function oppdaterStatus() {
+  function oppdaterWidget() {
     const n = new Date();
     const d = dagensLuke();
-    let html;
+    let etikett, verdi, knappDag = null;
     if (n < opningstid(1)) {
-      html = "Den første luka opnar om <b>" + varigheit(opningstid(1) - n) + "</b>.";
+      etikett = "Første luke om";
+      verdi = varigheit(opningstid(1) - n);
     } else if (d) {
-      if (!opna.has(d)) html = d === 24 ? "Det er julaftan. Den siste luka ventar på deg." : "Dagens luke ventar på deg.";
-      else if (d < 24) html = "Neste luke opnar om <b>" + varigheit(opningstid(d + 1) - n) + "</b>.";
-      else html = "God jul, " + K.esc(data.namn) + "!";
+      if (!opna.has(d)) {
+        etikett = d === 24 ? "Julaftan" : "I dag";
+        verdi = "Luke " + d + " er klar";
+        knappDag = d;
+      } else if (d < 24) {
+        etikett = "Neste luke om";
+        verdi = varigheit(opningstid(d + 1) - n);
+      } else {
+        etikett = "Julaftan";
+        verdi = "God jul, " + data.namn + "!";
+      }
     } else {
-      const att = 24 - [...opna].filter((x) => x >= 1 && x <= 24).length;
-      html = att > 0 ? "God jul! Du har " + att + " uopna " + (att === 1 ? "luke" : "luker") + " att." : "God jul! Alle 24 lukene er opna.";
+      const att = 24 - talOpna();
+      etikett = "Jul " + AAR;
+      verdi = att > 0 ? att + " uopna " + (att === 1 ? "luke" : "luker") : "God jul!";
     }
-    $("status").innerHTML = html;
+    $("widget-etikett").textContent = etikett;
+    $("widget-verdi").textContent = verdi;
+    const k = $("widget-knapp");
+    k.hidden = !knappDag;
+    k.dataset.dag = knappDag || "";
+    k.textContent = knappDag ? "Opne luke " + knappDag : "";
+
+    const tal = talOpna();
+    $("ring-tal").textContent = tal;
+    $("ring").setAttribute("aria-label", tal + " av 24 luker opna");
+    $("ring-fram").style.strokeDashoffset = RING * (1 - tal / 24);
   }
 
   /* ---------- Opne ei luke ---------- */
   function trykk(d, knapp) {
     if (!opna.has(d) && !erOpen(d)) {
-      visBeskjed("Tolmod! Luke " + d + " opnar " + d + ". desember.");
-      knapp.classList.remove("rist");
-      void knapp.offsetWidth;
-      knapp.classList.add("rist");
+      visBeskjed("Luke " + d + " opnar " + d + ". desember");
+      vibrer([10, 40, 10]);
       return;
     }
     sisteKnapp = knapp;
     if (!opna.has(d)) {
       opna.add(d);
       lagreOpna();
+      knapp.classList.remove("opnar");
+      void knapp.offsetWidth;
+      knapp.classList.add("opnar");
       oppdater();
-      if (d === 24 && !redusert) setTimeout(() => Sno.gnistar(knapp), 350);
-      setTimeout(() => visKort(d), redusert ? 0 : 640);
+      vibrer(12);
+      if (d === 24 && !redusert) setTimeout(() => Sno.gnistar(knapp), 200);
+      setTimeout(() => visArk(d), redusert ? 0 : 420);
     } else {
-      visKort(d);
+      visArk(d);
     }
   }
 
@@ -166,102 +177,69 @@
     return [...opna].filter((x) => x >= 1 && x <= 24).sort((a, b) => a - b);
   }
 
-  function fyllKort(d) {
+  function fyllArk(d) {
     const l = luke(d);
-    aktivDag = d;
-    $("segl").textContent = d;
-    $("kort-meta").textContent = datotekst(d) + " · " + K.TYPAR[l.type];
-    $("kort-tittel").innerHTML = K.fyll(l.tittel || "");
-    $("kort-innhald").innerHTML = K.innhald(d, l, { fra: data.fra });
-    $("kort").scrollTop = 0;
+    $("ark-eyebrow").innerHTML = "Luke " + d + " <span>· " + datotekst(d) + "</span>";
+    $("ark-tittel").innerHTML = K.fyll(l.tittel || "");
+    $("ark-innhald").innerHTML = K.innhald(d, l, { fra: data.fra });
+    $("ark-rull").scrollTop = 0;
 
     const liste = opnaSortert();
     const i = liste.indexOf(d);
     const forre = liste[i - 1], neste = liste[i + 1];
     const fb = $("forre"), nb = $("neste");
-    fb.textContent = forre ? "← Luke " + forre : "";
-    nb.textContent = neste ? "Luke " + neste + " →" : "";
-    fb.style.visibility = forre ? "visible" : "hidden";
-    nb.style.visibility = neste ? "visible" : "hidden";
+    fb.innerHTML = K.symbol("venstre", "symbol", 2.6) + (forre ? "Luke " + forre : "Førre");
+    nb.innerHTML = (neste ? "Luke " + neste : "Neste") + K.symbol("hogre", "symbol", 2.6);
+    fb.disabled = !forre;
+    nb.disabled = !neste;
     fb.dataset.dag = forre || "";
     nb.dataset.dag = neste || "";
-    $("kort-nav").hidden = !forre && !neste;
+    $("ark-nav").hidden = !forre && !neste;
   }
 
-  function visKort(d) {
-    fyllKort(d);
+  function visArk(d) {
+    fyllArk(d);
     const slor = $("slor");
+    $("ark").style.setProperty("--dra", "0px");
     slor.hidden = false;
-    requestAnimationFrame(() => slor.classList.add("vis"));
-    document.body.style.overflow = "hidden";
-    $("lukk").focus();
+    requestAnimationFrame(() => requestAnimationFrame(() => slor.classList.add("vis")));
+    document.documentElement.style.overflow = "hidden";
+    $("lukk").focus({ preventScroll: true });
   }
 
-  function bytKort(d) {
+  function bytArk(d, retning) {
     if (!d) return;
-    const inn = $("kort-inn");
+    const inn = $("ark-inn");
+    inn.style.setProperty("--byt-fra", retning < 0 ? "-18px" : "18px");
     inn.classList.remove("byt");
     void inn.offsetWidth;
-    fyllKort(Number(d));
+    fyllArk(Number(d));
     inn.classList.add("byt");
     sisteKnapp = document.querySelector('.luke[data-dag="' + d + '"]');
+    vibrer(6);
   }
 
   function lukk() {
     const slor = $("slor");
     if (slor.hidden) return;
     slor.classList.remove("vis");
+    $("ark").style.setProperty("--dra", "0px");
     setTimeout(() => {
       slor.hidden = true;
-      $("kort-innhald").innerHTML = "";
-    }, redusert ? 0 : 280);
-    document.body.style.overflow = "";
+      $("ark-innhald").innerHTML = "";
+    }, redusert ? 0 : 480);
+    document.documentElement.style.overflow = "";
     if (sisteKnapp) sisteKnapp.focus({ preventScroll: true });
-    aktivDag = null;
-    oppdaterStatus();
+    oppdaterWidget();
   }
 
   let beskjedTid;
   function visBeskjed(t) {
     const b = $("beskjed");
-    b.textContent = t;
+    b.innerHTML = K.symbol("laas", "symbol", 2.4) + "<span>" + K.esc(t) + "</span>";
     b.classList.add("vis");
     clearTimeout(beskjedTid);
-    beskjedTid = setTimeout(() => b.classList.remove("vis"), 2400);
-  }
-
-  /* ---------- Tavla: biletet og lukene som er skorne ut av det ---------- */
-  let sceneUrl = null;
-  let sist = { w: 0, h: 0 };
-  function teiknTavle() {
-    const tavle = $("tavle");
-    const w = tavle.clientWidth, h = tavle.clientHeight;
-    if (!w || !h) return;
-    if (Math.abs(w - sist.w) > 1 || Math.abs(h - sist.h) > 1) {
-      sist = { w, h };
-      const cv = $("scene");
-      Scene.teikn(cv, w, h);
-      if (cv.toBlob) {
-        cv.toBlob((blob) => {
-          if (!blob) return;
-          if (sceneUrl) URL.revokeObjectURL(sceneUrl);
-          sceneUrl = URL.createObjectURL(blob);
-          tavle.style.setProperty("--scene-url", 'url("' + sceneUrl + '")');
-        }, "image/png");
-      }
-    }
-    plasser();
-  }
-  function plasser() {
-    const tavle = $("tavle");
-    const t = tavle.getBoundingClientRect();
-    tavle.style.setProperty("--bw", t.width + "px");
-    tavle.style.setProperty("--bh", t.height + "px");
-    document.querySelectorAll(".luke").forEach((b) => {
-      const r = b.getBoundingClientRect();
-      b.style.setProperty("--bx", t.left - r.left + "px");
-      b.style.setProperty("--by", t.top - r.top + "px");
-    });
+    beskjedTid = setTimeout(() => b.classList.remove("vis"), 2200);
   }
 
   /* ---------- Snø og gnistar ---------- */
@@ -270,23 +248,23 @@
     const c = cv.getContext("2d");
     let W = 0, H = 0, flak = [], gnist = [], raf = null;
     function nytt(tilfeldigY) {
-      const r = Math.random() * 1.8 + 0.5;
-      return { x: Math.random() * W, y: tilfeldigY ? Math.random() * H : -6, r, v: r * 0.3 + 0.12, fase: Math.random() * 6.28, a: 0.25 + r * 0.2 };
+      const r = Math.random() * 1.6 + 0.5;
+      return { x: Math.random() * W, y: tilfeldigY ? Math.random() * H : -6, r, v: r * 0.28 + 0.12, fase: Math.random() * 6.28, a: 0.22 + r * 0.16 };
     }
     function storleik() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth; H = window.innerHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.max(30, Math.min(110, Math.round((W * H) / 11000)));
+      const n = Math.max(24, Math.min(80, Math.round((W * H) / 14000)));
       flak = Array.from({ length: n }, () => nytt(true));
       teikn();
     }
     function teikn() {
       c.clearRect(0, 0, W, H);
-      c.fillStyle = "#e6eef7";
+      c.fillStyle = "#ffffff";
       for (const f of flak) {
-        c.globalAlpha = Math.min(f.a, 0.8);
+        c.globalAlpha = Math.min(f.a, 0.65);
         c.beginPath();
         c.arc(f.x + Math.sin(f.fase) * 7, f.y, f.r, 0, Math.PI * 2);
         c.fill();
@@ -294,9 +272,11 @@
       for (const g of gnist) {
         c.globalAlpha = Math.max(0, g.liv);
         c.fillStyle = g.farge;
-        c.beginPath();
-        c.arc(g.x, g.y, g.r * (0.5 + g.liv * 0.5), 0, Math.PI * 2);
-        c.fill();
+        c.save();
+        c.translate(g.x, g.y);
+        c.rotate(g.rot);
+        c.fillRect(-g.r, -g.r * 0.45, g.r * 2, g.r * 0.9);
+        c.restore();
       }
       c.globalAlpha = 1;
     }
@@ -307,7 +287,7 @@
         if (f.y > H + 6) Object.assign(f, nytt(false));
       }
       for (const g of gnist) {
-        g.x += g.vx; g.y += g.vy; g.vy += 0.07; g.vx *= 0.985; g.liv -= 0.012;
+        g.x += g.vx; g.y += g.vy; g.vy += 0.09; g.vx *= 0.985; g.rot += g.spinn; g.liv -= 0.01;
       }
       gnist = gnist.filter((g) => g.liv > 0);
       teikn();
@@ -326,9 +306,10 @@
     function gnistar(el) {
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      for (let i = 0; i < 90; i++) {
-        const a = Math.random() * Math.PI * 2, v = 1.2 + Math.random() * 4.2;
-        gnist.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.2, liv: 1, r: 1 + Math.random() * 2.2, farge: Math.random() < 0.5 ? "#ffdf9e" : "#f2c46e" });
+      const fargar = ["#ffffff", "#ffd27a", "#ffb340", "#ff6b5e"];
+      for (let i = 0; i < 110; i++) {
+        const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6;
+        gnist.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, liv: 1, r: 2 + Math.random() * 3, rot: Math.random() * 6, spinn: (Math.random() - 0.5) * 0.3, farge: fargar[i % fargar.length] });
       }
     }
     return { start, gnistar };
@@ -337,27 +318,32 @@
   /* ---------- Hendingar ---------- */
   $("lukk").addEventListener("click", lukk);
   $("slor").addEventListener("click", (e) => { if (e.target === e.currentTarget) lukk(); });
-  $("forre").addEventListener("click", (e) => bytKort(e.currentTarget.dataset.dag));
-  $("neste").addEventListener("click", (e) => bytKort(e.currentTarget.dataset.dag));
+  $("forre").addEventListener("click", (e) => bytArk(e.currentTarget.dataset.dag, -1));
+  $("neste").addEventListener("click", (e) => bytArk(e.currentTarget.dataset.dag, 1));
+  $("widget-knapp").addEventListener("click", (e) => {
+    const d = Number(e.currentTarget.dataset.dag);
+    if (d) trykk(d, document.querySelector('.luke[data-dag="' + d + '"]'));
+  });
+  K.draForALukke($("ark"), $("ark-handtak"), lukk);
   document.addEventListener("keydown", (e) => {
     if ($("slor").hidden) return;
     if (e.key === "Escape") { lukk(); return; }
-    if (e.key === "ArrowLeft") { bytKort($("forre").dataset.dag); return; }
-    if (e.key === "ArrowRight") { bytKort($("neste").dataset.dag); return; }
+    if (e.key === "ArrowLeft") { bytArk($("forre").dataset.dag, -1); return; }
+    if (e.key === "ArrowRight") { bytArk($("neste").dataset.dag, 1); return; }
     if (e.key === "Tab") {
-      const f = [...$("kort").querySelectorAll("button, a[href], iframe")].filter((x) => x.offsetParent !== null && x.style.visibility !== "hidden");
+      const f = [...$("ark").querySelectorAll("button:not(:disabled), a[href], iframe")].filter((x) => x.offsetParent !== null);
       if (!f.length) return;
       const forste = f[0], siste = f[f.length - 1];
       if (e.shiftKey && document.activeElement === forste) { e.preventDefault(); siste.focus(); }
       else if (!e.shiftKey && document.activeElement === siste) { e.preventDefault(); forste.focus(); }
     }
   });
-  $("forhandsvis").addEventListener("change", (e) => { forhandsvis = e.target.checked; oppdater(); });
+  $("forhandsvis").addEventListener("change", (e) => { forhandsvis = e.target.checked; vibrer(8); oppdater(); });
   $("nullstill").addEventListener("click", () => {
     opna.clear();
     lagreOpna();
     oppdater();
-    visBeskjed("Alle lukene er lukka att på denne eininga.");
+    visBeskjed("Alle lukene er lukka att på denne eininga");
   });
 
   /* ---------- Start ---------- */
@@ -372,17 +358,6 @@
     AAR = data.aar;
     opna = lesOpna();
     bygg();
-    teiknTavle();
-    if (window.ResizeObserver) {
-      let ventar = false;
-      new ResizeObserver(() => {
-        if (ventar) return;
-        ventar = true;
-        requestAnimationFrame(() => { ventar = false; teiknTavle(); });
-      }).observe($("tavle"));
-    } else {
-      window.addEventListener("resize", teiknTavle);
-    }
     Sno.start();
     setInterval(oppdater, 30000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) oppdater(); });

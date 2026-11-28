@@ -1,10 +1,10 @@
 /* Admin: lys arbeidsflate med same skrift og fargar som kalenderen */
 .admin {
-  --bg: #edf1f6;
+  --bg: #f2f2f7;
   --panel: #ffffff;
   --linje: #d5dde8;
   --dempa: #5b6b86;
-  --aksent: #b47812;
+  --aksent: #ff3b30;
   --ok: #2b7a4c;
   --ok-bg: #e2f2e8;
   --varsel: #94570a;
@@ -14,21 +14,21 @@
   margin: 0;
   background: var(--bg);
   color: var(--blekk);
-  font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+  font-family: var(--font-ui); font-size: 17px; line-height: 1.47; letter-spacing: -.012em;
   -webkit-font-smoothing: antialiased;
 }
 .admin * { box-sizing: border-box; }
 
 .adm-topp {
-  background: radial-gradient(120% 120% at 50% 0%, #1b3156 0%, #0a1322 70%);
+  background: linear-gradient(165deg, #e3222f 0%, #a8102a 60%, #6a0b1d 100%);
   color: var(--frost);
   padding: max(20px, env(safe-area-inset-top)) 16px 24px;
 }
 .adm-topp-inn { max-width: 760px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .adm-eyebrow { margin: 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--frost-dempa); }
-.adm-topp h1 { margin: 4px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 2.3rem; line-height: 1; }
-.adm-lenkje { color: var(--lys); text-decoration: none; font-size: .95rem; padding-bottom: 2px; border-bottom: 1px solid rgba(242, 196, 110, .45); }
-.adm-lenkje:hover { border-bottom-color: var(--lys); }
+.adm-topp h1 { margin: 4px 0 0; font-family: var(--font-ui); font-weight: 700; font-size: 34px; line-height: 1.1; letter-spacing: -.026em; }
+.adm-lenkje { color: #fff; text-decoration: none; font-size: .95rem; padding-bottom: 2px; border-bottom: 1px solid rgba(255, 255, 255, .5); }
+.adm-lenkje:hover { border-bottom-color: #fff; }
 
 .adm-side {
   max-width: 760px; margin: 0 auto;
@@ -39,7 +39,7 @@
 .redigering[hidden] { display: none; }
 
 .panel { background: var(--panel); border: 1px solid var(--linje); border-radius: 16px; padding: 20px; }
-.panel h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; }
+.panel h2 { margin: 0 0 4px; font-family: var(--font-ui); font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
 .ingress { margin: 0 0 16px; color: var(--dempa); }
 
 .skjema { display: grid; gap: 14px; }
@@ -50,7 +50,7 @@
 }
 .admin textarea { resize: vertical; line-height: 1.5; min-height: 3.4em; }
 .admin select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--dempa) 50%), linear-gradient(135deg, var(--dempa) 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
-.admin input:focus, .admin select:focus, .admin textarea:focus { outline: 2px solid rgba(180, 120, 18, .45); outline-offset: 1px; border-color: var(--aksent); }
+.admin input:focus, .admin select:focus, .admin textarea:focus { outline: 3px solid rgba(255, 59, 48, .3); outline-offset: 1px; border-color: var(--aksent); }
 .rad2, .rad3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 560px) {
   .rad2 { grid-template-columns: 1fr 1fr; }
@@ -103,8 +103,8 @@ label .hint { margin-top: -2px; }
 @media (min-width: 560px) { .oversikt { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .flis {
   aspect-ratio: 1; display: grid; place-items: center; cursor: pointer;
-  font-family: var(--font-display); font-size: 1.1rem; line-height: 1;
-  border-radius: 10px; border: 1.5px solid rgba(43, 122, 76, .35); background: var(--ok-bg); color: var(--ok);
+  font-family: var(--font-rund); font-weight: 700; font-size: 17px; line-height: 1;
+  border-radius: 12px; border: 1.5px solid rgba(43, 122, 76, .35); background: var(--ok-bg); color: var(--ok);
 }
 .flis.varsel { border-color: rgba(148, 87, 10, .35); background: var(--varsel-bg); color: var(--varsel); }
 
@@ -120,8 +120,8 @@ label .hint { margin-top: -2px; }
 .dag-nr {
   flex: none; width: 42px; height: 42px; border-radius: 10px;
   display: grid; place-items: center;
-  background: var(--blekk); color: var(--lys);
-  font-family: var(--font-display); font-size: 1.2rem; line-height: 1;
+  background: linear-gradient(160deg, #ff5b4d, #d3182c); color: #fff;
+  font-family: var(--font-rund); font-weight: 700; font-size: 18px; line-height: 1;
 }
 .dag-hovud { flex: 1; min-width: 0; display: grid; }
 .dag-tittel { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
