@@ -109,6 +109,63 @@
     return m ? "https://open.spotify.com/embed/" + m[1] + "/" + m[2] + "?utm_source=generator" : null;
   }
 
+  /* Granbar med bær, bjøller og stjerne øvst på kortet (laga med kode, same mønster kvar gong) */
+  let kransSvg = null;
+  function krans() {
+    if (kransSvg) return kransSvg;
+    let a = 2412;
+    const rnd = () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const W = 400;
+    const y = (x) => 4 + 15 * Math.sin(Math.PI * ((x % 200) / 200));
+    const gront = ["#174a30", "#1f5a3a", "#2a6b45", "#123d27"];
+    let nalar = "", snø = "", baer = "", bjoller = "";
+    for (let x = -4; x <= W + 4; x += 2.6) {
+      const dy = (y(x + 1) - y(x - 1)) / 2;
+      const v = Math.atan2(dy, 1);
+      for (let k = 0; k < 2; k++) {
+        const side = k ? 1 : -1;
+        const vin = v + side * (0.9 + rnd() * 0.5) + (rnd() - 0.5) * 0.3;
+        const l = 7 + rnd() * 6;
+        const x2 = x + Math.cos(vin) * l, y2 = y(x) + Math.sin(vin) * l;
+        nalar += '<line x1="' + x.toFixed(1) + '" y1="' + y(x).toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + gront[Math.floor(rnd() * 4)] + '"/>';
+        if (rnd() < 0.16) snø += '<circle cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="1.4"/>';
+      }
+    }
+    [34, 92, 150, 250, 308, 366].forEach((bx, i) => {
+      const by = y(bx) + 3;
+      [[0, 0], [3.6, 1.4], [1.4, 3.6]].forEach(([ox, oy]) => {
+        baer += '<circle cx="' + (bx + ox).toFixed(1) + '" cy="' + (by + oy).toFixed(1) + '" r="2.7" fill="#d4202f"/><circle cx="' + (bx + ox - 0.8).toFixed(1) + '" cy="' + (by + oy - 0.8).toFixed(1) + '" r=".8" fill="#ffb3a8"/>';
+      });
+      if (i % 2 === 0) {
+        const hx = bx + 22, hy = y(hx) + 5;
+        bjoller += '<line x1="' + hx + '" y1="' + (hy - 4).toFixed(1) + '" x2="' + hx + '" y2="' + (hy + 3).toFixed(1) + '" stroke="#c9a25a" stroke-width=".8"/><circle cx="' + hx + '" cy="' + (hy + 7).toFixed(1) + '" r="4.2" fill="url(#kransgull)"/><circle cx="' + (hx - 1.3) + '" cy="' + (hy + 5.6).toFixed(1) + '" r="1.1" fill="#fff6d6"/>';
+      }
+    });
+    const stjerne = (() => {
+      let d = "";
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 9 : 3.8;
+        const v = -Math.PI / 2 + (i * Math.PI) / 5;
+        d += (i ? "L" : "M") + (200 + r * Math.cos(v)).toFixed(1) + " " + (13 + r * Math.sin(v)).toFixed(1);
+      }
+      return d + "Z";
+    })();
+    kransSvg = '<svg class="krans" viewBox="0 0 400 46" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' +
+      '<defs><radialGradient id="kransgull" cx="35%" cy="30%"><stop offset="0" stop-color="#fff2c2"/><stop offset=".55" stop-color="#e2ad45"/><stop offset="1" stop-color="#8f6212"/></radialGradient>' +
+      '<radialGradient id="kransglod"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>' +
+      '<g stroke-width="1.5" stroke-linecap="round">' + nalar + "</g>" +
+      '<g fill="#f4f8fc" opacity=".9">' + snø + "</g>" + baer + bjoller +
+      '<circle cx="200" cy="13" r="16" fill="url(#kransglod)"/><path d="' + stjerne + '" fill="url(#kransgull)" stroke="#fff3c9" stroke-width=".6"/>' +
+      "</svg>";
+    return kransSvg;
+  }
+  const PYNTESTREK = '<div class="pyntestrek" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.2 6.6 6.8.2-5.4 4.2 2 6.6L12 16.2l-5.6 3.9 2-6.6L3 9.3l6.8-.2z" fill="currentColor"/></svg></div>';
+
   /* Avkryssa oppgåver blir hugsa i nettlesaren */
   const GJORT = "julekalender-gjort";
   function lesGjort() {
@@ -130,10 +187,10 @@
     const src = o.bileteSrc ? o.bileteSrc(l) : l.bilete;
     const tekst = l.bildetekst ? "<figcaption>" + fyll(l.bildetekst) + "</figcaption>" : "";
     if (src) {
-      return '<figure class="foto-ramme"><img src="' + esc(src) + '" alt="' + esc(String(l.bildetekst || "").replace(/[\[\]]/g, "")) + '">' + tekst + "</figure>";
+      return '<figure class="foto-ramme"><span class="teip" aria-hidden="true"></span><img src="' + esc(src) + '" alt="' + esc(String(l.bildetekst || "").replace(/[\[\]]/g, "")) + '">' + tekst + "</figure>";
     }
     if (o.utkast && (l.type === "minne" || l.bildetekst)) {
-      return '<figure class="foto-ramme"><div class="foto-tom">' + svg(IKON.minne) + "<span>Bilete manglar</span></div>" + tekst + "</figure>";
+      return '<figure class="foto-ramme"><span class="teip" aria-hidden="true"></span><div class="foto-tom">' + svg(IKON.minne) + "<span>Bilete manglar</span></div>" + tekst + "</figure>";
     }
     return l.bildetekst ? '<p class="bildetekst">' + fyll(l.bildetekst) + "</p>" : "";
   }
@@ -141,7 +198,7 @@
   /* Lagar HTML-innhaldet i arket for éi luke. o = { fra, utkast, bileteSrc } */
   function innhald(dag, l, o) {
     o = o || {};
-    let h = bilete(l, o);
+    let h = PYNTESTREK + bilete(l, o);
     switch (l.type) {
       case "melding": {
         h += avsnitt(l.tekst);
@@ -201,7 +258,7 @@
         break;
       }
       case "brev":
-        h += '<div class="brev">' + avsnitt(l.tekst) + (l.signatur ? '<p class="signatur">' + fyll(l.signatur) + "</p>" : "") + "</div>";
+        h += '<div class="brev">' + avsnitt(l.tekst) + (l.signatur ? '<p class="signatur">' + svg(IKON.melding, "hjarte", 1.8) + "<span>" + fyll(l.signatur) + "</span></p>" : "") + "</div>";
         break;
     }
     return h;
@@ -262,5 +319,5 @@
     return ut;
   }
 
-  window.Kort = { TYPAR, VEKEDAG, FELT, STANDARD, esc, fyll, ikon, symbol, innhald, manglar, normaliser, draForALukke };
+  window.Kort = { TYPAR, VEKEDAG, FELT, STANDARD, esc, fyll, ikon, symbol, krans, innhald, manglar, normaliser, draForALukke };
 })();

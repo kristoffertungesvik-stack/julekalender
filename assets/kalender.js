@@ -264,7 +264,8 @@
 
   function fyllArk(d) {
     const l = luke(d);
-    $("ark-eyebrow").innerHTML = "Luke " + d + " <span>· " + datotekst(d) + "</span>";
+    if (!$("ark-krans").firstChild) $("ark-krans").innerHTML = K.krans();
+    $("ark-eyebrow").innerHTML = "Luke " + d + '<span class="ark-dato">' + datotekst(d) + "</span>";
     $("ark-tittel").innerHTML = K.fyll(l.tittel || "");
     $("ark-innhald").innerHTML = K.innhald(d, l, { fra: data.fra });
     $("ark-rull").scrollTop = 0;

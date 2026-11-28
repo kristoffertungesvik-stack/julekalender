@@ -253,3 +253,105 @@ mark.fyll {
   .ark { transform: none !important; }
   .ark-inn.byt { animation: none; }
 }
+
+/* ================= Koseleg julekort ================= */
+.ark {
+  --ark-bg: #fffaf2;
+  --ark-gruppe: #f6ecdf;
+  --ark-tekst: #3a2620;
+  --ark-tekst-2: rgba(92, 58, 44, .66);
+  --ark-tekst-3: rgba(92, 58, 44, .32);
+  --ark-skilje: rgba(140, 86, 58, .2);
+  --ark-fyll: rgba(170, 104, 62, .11);
+  --ark-raud: #c41e2e;
+  --ark-merke: rgba(255, 196, 60, .42);
+  overflow: hidden;
+  color-scheme: light;
+  background:
+    radial-gradient(110% 50% at 50% 100%, rgba(240, 214, 180, .35), rgba(240, 214, 180, 0) 70%),
+    linear-gradient(180deg, #fffdf8 0%, #fff8ee 55%, #fbf0e1 100%);
+  color: var(--ark-tekst);
+  font-family: var(--font-serif); font-size: 19px; line-height: 1.6; letter-spacing: 0;
+  box-shadow: 0 30px 80px rgba(40, 0, 8, .45), 0 0 0 1px rgba(255, 214, 140, .35);
+}
+.ark-handtak { position: absolute; top: 0; left: 0; right: 64px; height: 34px; z-index: 3; }
+.ark-lukk {
+  top: 12px; right: 12px; width: 32px; height: 32px;
+  background: rgba(60, 10, 14, .32); color: #fff;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.ark-lukk:focus-visible { outline-color: #ffd98f; }
+.ark-rull { padding: 0 26px 30px; }
+
+.ark-topp {
+  position: relative; margin: 0 -26px; padding: 50px 54px 28px; text-align: center; color: #fff;
+  background:
+    radial-gradient(1.3px 1.3px at 12% 38%, rgba(255, 255, 255, .8), transparent 70%),
+    radial-gradient(1px 1px at 27% 72%, rgba(255, 255, 255, .6), transparent 70%),
+    radial-gradient(1.6px 1.6px at 41% 52%, rgba(255, 255, 255, .55), transparent 70%),
+    radial-gradient(1.1px 1.1px at 63% 80%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(1.4px 1.4px at 78% 44%, rgba(255, 255, 255, .6), transparent 70%),
+    radial-gradient(1px 1px at 90% 70%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(1.2px 1.2px at 6% 82%, rgba(255, 255, 255, .5), transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 214, 140, .3), rgba(255, 214, 140, 0) 62%),
+    linear-gradient(172deg, #c8213a 0%, #a01329 58%, #7e0d21 100%);
+  box-shadow: inset 0 -1px 0 rgba(255, 214, 140, .6), 0 8px 18px -12px rgba(90, 10, 20, .5);
+}
+.krans { position: absolute; top: -3px; left: 0; width: 100%; height: 50px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(40, 0, 6, .35)); }
+.ark-eyebrow {
+  margin: 0; font-family: var(--font-ui); font-size: 12px; font-weight: 700;
+  letter-spacing: .24em; text-transform: uppercase; color: #ffd98f;
+}
+.ark-eyebrow .ark-dato {
+  display: block; margin-top: 3px; font-family: var(--font-serif); font-style: italic; font-weight: 400;
+  font-size: 15px; letter-spacing: 0; text-transform: none; color: rgba(255, 238, 222, .85);
+}
+.ark h2 {
+  margin: 10px 0 0; font-family: var(--font-serif); font-weight: 700;
+  font-size: clamp(26px, 7.4vw, 32px); line-height: 1.15; letter-spacing: -.005em; color: #fff;
+  text-shadow: 0 1px 14px rgba(70, 0, 10, .4);
+}
+.ark h2 mark.fyll { background: rgba(255, 214, 120, .3); }
+
+.pyntestrek { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px 0 18px; color: #caa053; }
+.pyntestrek::before, .pyntestrek::after { content: ""; width: 64px; height: 1px; background: linear-gradient(90deg, rgba(202, 160, 83, 0), #caa053); }
+.pyntestrek::after { transform: scaleX(-1); }
+.pyntestrek svg { width: 13px; height: 13px; }
+
+.ark-innhald p { margin: 0 0 .9em; }
+.dikt { font-size: 22px; line-height: 1.65; color: #4a2a22; }
+.brev p { font-size: 19px; line-height: 1.68; }
+.signatur { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; color: #7a2a26; }
+.signatur .hjarte { width: 18px; height: 18px; color: var(--ark-raud); fill: rgba(196, 30, 46, .15); }
+
+/* Bilete som polaroid med teip */
+.foto-ramme {
+  position: relative; width: min(100%, 330px); margin: 6px auto 22px; padding: 11px 11px 14px;
+  background: #fff; transform: rotate(-1.8deg);
+  box-shadow: 0 14px 30px rgba(70, 30, 20, .22), 0 1px 2px rgba(70, 30, 20, .15);
+}
+.foto-ramme img { border-radius: 2px; box-shadow: none; max-height: 54vh; }
+.foto-ramme figcaption { margin-top: 10px; font-family: var(--font-serif); font-style: italic; font-size: 16px; color: #5a4038; }
+.foto-tom { border-radius: 2px; background: #f3ebe0; }
+.teip {
+  position: absolute; top: -12px; left: 50%; z-index: 1; width: 96px; height: 26px;
+  transform: translateX(-50%) rotate(3deg);
+  background: linear-gradient(180deg, rgba(255, 238, 200, .85), rgba(250, 226, 180, .78));
+  box-shadow: 0 1px 3px rgba(80, 50, 20, .18);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+          mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+}
+.bildetekst { font-family: var(--font-serif); font-style: italic; font-size: 16px; }
+
+/* Liste, oppgåve og song på varmt papir */
+.liste { background: var(--ark-gruppe); box-shadow: inset 0 0 0 1px rgba(170, 110, 70, .1); }
+.liste .n { font-family: var(--font-serif); font-weight: 700; font-style: italic; }
+.gruppe-tittel, .musikk, .pass, .knapp, .smaatekst, .nav-knapp, .strekkode { font-family: var(--font-ui); }
+.gruppe-tittel { letter-spacing: .14em; font-size: 12px; font-weight: 700; color: #b0883f; }
+.paaminning { box-shadow: inset 0 0 0 1px rgba(170, 110, 70, .1); }
+.musikk { box-shadow: inset 0 0 0 1px rgba(170, 110, 70, .1); }
+.pass { box-shadow: 0 14px 30px rgba(150, 20, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 214, 140, .35); }
+.smaatekst { font-style: italic; }
+
+.ark-nav { border-top: 1px solid var(--ark-skilje); background: rgba(250, 238, 222, .6); }
+.nav-knapp { background: #f3e5d2; color: #b81d2c; }

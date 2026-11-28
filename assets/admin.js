@@ -403,7 +403,8 @@
   function forhandsvis(d, knapp) {
     const l = data.luker[d];
     sisteKnapp = knapp;
-    $("ark-eyebrow").innerHTML = "Luke " + d + " <span>· " + K.esc(datotekst(d).replace(" des", " desember")) + "</span>";
+    if (!$("ark-krans").firstChild) $("ark-krans").innerHTML = K.krans();
+    $("ark-eyebrow").innerHTML = "Luke " + d + '<span class="ark-dato">' + K.esc(datotekst(d).replace(" des", " desember")) + "</span>";
     $("ark-tittel").innerHTML = K.fyll(l.tittel || "");
     $("ark-innhald").innerHTML = K.innhald(d, l, { fra: data.fra, utkast: true, bileteSrc: (x) => bileteSrc(x, d) });
     $("ark-rull").scrollTop = 0;
