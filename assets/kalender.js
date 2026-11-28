@@ -71,6 +71,8 @@
     document.title = "Julekalender til " + data.namn;
     $("overtittel").textContent = "Desember " + AAR;
     $("til").textContent = "til " + data.namn;
+    if ($("intro-til")) $("intro-til").textContent = "til " + data.namn;
+    if ($("intro-over")) $("intro-over").textContent = "Desember " + AAR;
     $("lukk").innerHTML = K.symbol("lukk", "symbol", 2.6);
     $("ned-luke-laas").innerHTML = K.symbol("laas", "symbol", 2.4);
     $("ned-dato").textContent = datotekst(1) + " klokka 07.00";
@@ -92,13 +94,21 @@
       b.type = "button";
       b.className = "luke" + (d === 24 ? " luke--stor" : "");
       b.dataset.dag = d;
-      b.innerHTML =
-        (l.bilete ? '<span class="foto" aria-hidden="true"></span>' : "") +
-        '<span class="glyf" aria-hidden="true">' + (d === 24 ? K.symbol("gave", "ikon", 1.8) : K.ikon(l.type)) + "</span>" +
-        '<span class="lite-nr" aria-hidden="true">' + d + "</span>" +
-        '<span class="nr" aria-hidden="true">' + d + "</span>" +
+      const framside = '<span class="framside">' +
+        '<span class="nr">' + d + "</span>" +
         K.symbol("laas", "laas", 2.4) +
-        (d === 24 ? '<span class="under" aria-hidden="true">Julaftan</span>' : "");
+        '<span class="knottar"><i></i><i></i></span>' +
+        (d === 24 ? '<span class="under">Julaftan</span>' : "") +
+        "</span>";
+      b.innerHTML =
+        '<span class="innside" aria-hidden="true">' +
+          (l.bilete ? '<span class="foto"></span>' : "") +
+          '<span class="glyf">' + (d === 24 ? K.symbol("gave", "ikon", 1.8) : K.ikon(l.type)) + "</span>" +
+          '<span class="lite-nr">' + d + "</span>" +
+          (d === 24 ? '<span class="under-inn">Julaftan</span>' : "") +
+        "</span>" +
+        '<span class="dor dor-v" aria-hidden="true">' + framside + "</span>" +
+        '<span class="dor dor-h" aria-hidden="true">' + framside + "</span>";
       if (l.bilete) {
         b.classList.add("har-foto");
         b.querySelector(".foto").style.backgroundImage = 'url("' + String(l.bilete).replace(/"/g, "%22") + '")';
@@ -275,7 +285,15 @@
   function visArk(d) {
     fyllArk(d);
     const slor = $("slor");
-    $("ark").style.setProperty("--dra", "0px");
+    const ark = $("ark");
+    ark.style.setProperty("--dra", "0px");
+    const kjelde = document.querySelector('.luke[data-dag="' + d + '"]');
+    if (kjelde) {
+      const r = kjelde.getBoundingClientRect();
+      ark.style.setProperty("--fra-x", (r.left + r.width / 2 - window.innerWidth / 2) + "px");
+      ark.style.setProperty("--fra-y", (r.top + r.height / 2 - window.innerHeight / 2) + "px");
+      ark.style.setProperty("--fra-s", String(Math.max(0.12, Math.min(0.35, r.width / 480))));
+    }
     slor.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => slor.classList.add("vis")));
     document.documentElement.style.overflow = "hidden";

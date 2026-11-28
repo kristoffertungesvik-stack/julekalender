@@ -69,41 +69,36 @@ mark.fyll {
   box-decoration-break: clone;
 }
 
-/* ---------- Arket ---------- */
+/* ---------- Kortet midt på skjermen ---------- */
 .slor {
   position: fixed; inset: 0; z-index: 20;
-  display: flex; align-items: flex-end; justify-content: center;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
   background: rgba(0, 0, 0, 0);
   transition: background .45s ease;
 }
 .slor[hidden] { display: none; }
-.slor.vis { background: rgba(0, 0, 0, .42); }
+.slor.vis { background: rgba(10, 0, 4, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
 .ark {
   --dra: 0px;
-  position: relative; width: 100%; max-width: 640px;
-  max-height: calc(100% - max(14px, env(safe-area-inset-top)) - 6px);
+  position: relative; width: 100%; max-width: 560px; max-height: 100%;
   display: flex; flex-direction: column;
   background: var(--ark-bg); color: var(--ark-tekst);
-  border-radius: 38px 38px 0 0;
-  box-shadow: 0 -8px 40px rgba(0, 0, 0, .22);
+  border-radius: 34px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 0 .5px rgba(255, 255, 255, .08);
   font-family: var(--font-ui); font-size: 17px; line-height: 1.47; letter-spacing: -.012em;
   -webkit-font-smoothing: antialiased;
-  transform: translateY(105%);
-  transition: transform .52s cubic-bezier(.32, .72, 0, 1);
+  opacity: 0;
+  transform: translate(var(--fra-x, 0px), var(--fra-y, 40px)) scale(var(--fra-s, .9));
+  transition: transform .6s cubic-bezier(.32, .72, 0, 1), opacity .3s ease;
 }
-.slor.vis .ark { transform: translateY(var(--dra)); }
+.slor.vis .ark { opacity: 1; transform: translateY(var(--dra)); }
 .ark.drar { transition: none; }
-@media (min-width: 720px) {
-  .slor { align-items: center; padding: 40px; }
-  .ark { border-radius: 38px; max-height: min(86vh, 880px); opacity: 0; transform: translateY(30px) scale(.96); transition: transform .5s cubic-bezier(.32, .72, 0, 1), opacity .3s ease; }
-  .slor.vis .ark { transform: none; opacity: 1; }
-}
 
-.ark-handtak { flex: none; height: 26px; display: grid; place-items: center; cursor: grab; touch-action: none; }
-.ark-handtak::before { content: ""; width: 36px; height: 5px; border-radius: 3px; background: var(--ark-tekst-3); }
+.ark-handtak { flex: none; height: 22px; cursor: grab; touch-action: none; }
 .ark-lukk {
-  position: absolute; top: 16px; right: 18px; z-index: 2;
+  position: absolute; top: 14px; right: 14px; z-index: 2;
   width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--ark-fyll); color: var(--ark-tekst-2); cursor: pointer;
@@ -113,22 +108,23 @@ mark.fyll {
 
 .ark-rull {
   overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  padding: 0 22px calc(24px + env(safe-area-inset-bottom));
+  padding: 0 24px 26px;
 }
-.ark-nav:not([hidden]) ~ .ark-rull, .ark-rull:has(+ .ark-nav:not([hidden])) { padding-bottom: 18px; }
+.ark-rull:has(+ .ark-nav:not([hidden])) { padding-bottom: 18px; }
 .ark-inn.byt { animation: byt .38s cubic-bezier(.32, .72, 0, 1); }
 @keyframes byt { from { opacity: 0; transform: translateX(var(--byt-fra, 18px)); } }
 
-.ark-topp { margin: 4px 0 18px; padding-right: 42px; }
+.ark-topp { margin: 8px 0 20px; padding: 0 30px; text-align: center; }
 .ark-eyebrow { margin: 0; font-size: 15px; font-weight: 600; color: var(--ark-raud); }
 .ark-eyebrow span { color: var(--ark-tekst-2); font-weight: 400; }
-.ark h2 { margin: 2px 0 0; font-size: 28px; line-height: 1.14; font-weight: 700; letter-spacing: -.022em; text-wrap: balance; }
+.ark h2 { margin: 4px 0 0; font-size: 28px; line-height: 1.14; font-weight: 700; letter-spacing: -.022em; text-wrap: balance; }
+.ark-innhald { text-align: center; }
 .ark-innhald p { margin: 0 0 .8em; text-wrap: pretty; }
 .ark-innhald > :last-child { margin-bottom: 0; }
 
 .ark-nav {
   flex: none; display: flex; gap: 10px;
-  padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px 20px 16px;
   border-top: .5px solid var(--ark-skilje);
 }
 .ark-nav[hidden] { display: none; }
@@ -147,9 +143,9 @@ mark.fyll {
   text-align: center; margin: 6px 0 1.1em !important;
 }
 .brev p { font-family: var(--font-serif); font-size: 19px; line-height: 1.62; letter-spacing: 0; }
-.signatur { font-style: italic; text-align: right; margin-top: 1.3em !important; }
+.signatur { font-style: italic; text-align: center; margin-top: 1.3em !important; }
 
-.liste { list-style: none; margin: 0 0 1em; padding: 0; background: var(--ark-gruppe); border-radius: 14px; overflow: hidden; }
+.liste { list-style: none; margin: 0 0 1em; padding: 0; text-align: left; background: var(--ark-gruppe); border-radius: 14px; overflow: hidden; }
 .liste li { position: relative; display: flex; gap: 14px; align-items: baseline; padding: 12px 16px; }
 .liste li + li::before { content: ""; position: absolute; top: 0; left: 46px; right: 0; height: .5px; background: var(--ark-skilje); }
 .liste .n { flex: none; min-width: 16px; font-family: var(--font-rund); font-weight: 700; color: var(--ark-raud); font-variant-numeric: tabular-nums; }
@@ -169,7 +165,7 @@ mark.fyll {
 
 /* Kupong som eit Wallet-kort */
 .pass {
-  position: relative; overflow: hidden; margin: 0 0 12px;
+  position: relative; overflow: hidden; margin: 0 0 12px; text-align: left;
   padding: 16px 18px 18px; border-radius: 20px; color: #fff;
   background: linear-gradient(155deg, #ff5b4d 0%, #e8202e 46%, #a90e2a 100%);
   box-shadow: 0 14px 34px rgba(196, 20, 43, .32), inset 0 1px 0 rgba(255, 255, 255, .35);
@@ -202,8 +198,8 @@ mark.fyll {
 .strekkode small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: .14em; color: #333; font-weight: 600; }
 
 /* Oppgåve som i Påminningar */
-.gruppe-tittel { margin: 0 0 6px 16px !important; font-size: 13px; letter-spacing: .01em; text-transform: uppercase; color: var(--ark-tekst-2); }
-.paaminning { display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px 3px; background: var(--ark-gruppe); border-radius: 14px; }
+.gruppe-tittel { text-align: left; margin: 0 0 6px 16px !important; font-size: 13px; letter-spacing: .01em; text-transform: uppercase; color: var(--ark-tekst-2); }
+.paaminning { text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px 3px; background: var(--ark-gruppe); border-radius: 14px; }
 .gjeremal {
   flex: none; width: 26px; height: 26px; margin-top: 0; padding: 0;
   display: grid; place-items: center; border-radius: 50%;
@@ -220,7 +216,7 @@ mark.fyll {
 .gjeremal[aria-pressed="true"] + .paaminning-tekst p:first-child { color: var(--ark-tekst-2); }
 
 /* Song som i Musikk */
-.musikk { display: flex; gap: 14px; align-items: center; margin: 0 0 16px; padding: 12px; border-radius: 16px; background: var(--ark-gruppe); }
+.musikk { text-align: left; display: flex; gap: 14px; align-items: center; margin: 0 0 16px; padding: 12px; border-radius: 16px; background: var(--ark-gruppe); }
 .cover {
   flex: none; width: 64px; height: 64px; border-radius: 12px; color: #fff;
   display: grid; place-items: center;
@@ -254,5 +250,6 @@ mark.fyll {
 
 @media (prefers-reduced-motion: reduce) {
   .slor, .ark, .beskjed, .gjeremal, .gjeremal .hake { transition: none; }
+  .ark { transform: none !important; }
   .ark-inn.byt { animation: none; }
 }
