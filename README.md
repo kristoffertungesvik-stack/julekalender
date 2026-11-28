@@ -1,6 +1,6 @@
 # Julekalender
 
-Ein digital julekalender med 24 luker som opnar seg éi og éi frå 1. til 24. desember. Lukene er skorne ut av eit vinterbilete, og innhaldet blir redigert på ei eiga admin-side.
+Ein digital julekalender med 24 luker som opnar seg éi og éi klokka 07.00 kvar morgon frå 1. til 24. desember. Før 1. desember syner sida ei nedteljing. Lukene er skorne ut av eit vinterbilete, og innhaldet blir redigert på ei eiga admin-side.
 
 ## Filer
 

@@ -1,4 +1,5 @@
-/* Når ei luke opnar seg: skyer glid inn, eit lys flyg inn i luka, og det seier pling. */
+/* Når ei luke opnar seg: natta senkar seg, snøskyer driv inn og det byrjar å snø,
+   ei julestjerne stuper ned i luka med bjølleklang, og ein liten julemelodi spelar. */
 (function () {
   "use strict";
 
@@ -24,66 +25,82 @@
       o.type = type || "sine";
       o.frequency.setValueAtTime(f, t);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(styrke, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, styrke), t + 0.004);
       g.gain.exponentialRampToValueAtTime(0.0001, t + lengd);
       o.connect(g);
       g.connect(ut);
       o.start(t);
       o.stop(t + lengd + 0.05);
     }
-    /* Tre klokkeaktige tonar oppover: pling-pling-pling */
-    function pling(om) {
+    const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+    /* Celesta: klar grunntone med svake overtonar som ringar ut */
+    function celesta(c, ut, t, midi, styrke) {
+      const f = hz(midi);
+      tone(c, ut, t, f, 1.5, 0.55 * styrke);
+      tone(c, ut, t, f * 2, 0.7, 0.18 * styrke);
+      tone(c, ut, t, f * 3, 0.35, 0.06 * styrke);
+      tone(c, ut, t, f * 4.16, 0.18, 0.04 * styrke);
+    }
+
+    /* Tre tradisjonelle julesongar (fri for opphavsrett). [midi, lengd i åttedelar] */
+    const SONGAR = {
+      bjolleklang: [[88, 1], [88, 1], [88, 2], [88, 1], [88, 1], [88, 2]],
+      bjolleklangLang: [[88, 1], [88, 1], [88, 2], [88, 1], [88, 1], [88, 2], [88, 1], [91, 1], [84, 1.5], [86, 0.5], [88, 4]],
+      deck: [[91, 1.5], [89, 0.5], [88, 1], [86, 1], [84, 1], [86, 1], [88, 1], [84, 2]],
+      wish: [[79, 1], [84, 1], [84, 0.5], [86, 0.5], [84, 0.5], [83, 0.5], [81, 1], [81, 2]]
+    };
+    function melodi(om, dag) {
       const c = klar();
       if (!c) return;
       try {
-        const t = c.currentTime + (om || 0);
+        const val = dag === 24 ? "bjolleklangLang" : ["bjolleklang", "deck", "wish"][(dag || 0) % 3];
         const m = c.createGain();
-        m.gain.value = 0.26;
+        m.gain.value = 0.3;
         m.connect(c.destination);
-        [[1318.5, 1.7, 0.9], [1321.5, 1.5, 0.25], [2637, 0.8, 0.26], [3958, 0.45, 0.1]].forEach(([f, l, s]) => tone(c, m, t, f, l, s));
-        [[1975.5, 1.4, 0.55], [3951, 0.55, 0.14]].forEach(([f, l, s]) => tone(c, m, t + 0.12, f, l, s));
-        [[2637, 1.2, 0.32], [5274, 0.35, 0.06]].forEach(([f, l, s]) => tone(c, m, t + 0.24, f, l, s));
+        let t = c.currentTime + (om || 0);
+        const takt = 0.155;
+        SONGAR[val].forEach(([n, l], i) => {
+          celesta(c, m, t, n, i === 0 ? 1 : 0.85);
+          t += l * takt;
+        });
       } catch (e) { /* lyd ikkje tilgjengeleg */ }
     }
-    /* Mjuk sus medan lyset flyg */
-    function sus(om, lengd) {
+
+    /* Bjølleklang: korte metalliske klirr som ristar */
+    function bjoller(om, lengd) {
       const c = klar();
       if (!c) return;
       try {
-        const t = c.currentTime + (om || 0);
-        const L = lengd || 0.8;
-        const buf = c.createBuffer(1, Math.floor(c.sampleRate * L), c.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        const src = c.createBufferSource();
-        src.buffer = buf;
-        const f = c.createBiquadFilter();
-        f.type = "bandpass";
-        f.Q.value = 1.3;
-        f.frequency.setValueAtTime(450, t);
-        f.frequency.exponentialRampToValueAtTime(3400, t + L);
-        const g = c.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.045, t + L * 0.65);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + L);
-        src.connect(f);
-        f.connect(g);
-        g.connect(c.destination);
-        src.start(t);
-        src.stop(t + L + 0.05);
+        const t0 = c.currentTime + (om || 0);
+        const L = lengd || 0.9;
+        const m = c.createGain();
+        m.gain.setValueAtTime(0.0001, t0);
+        m.gain.exponentialRampToValueAtTime(0.5, t0 + 0.18);
+        m.gain.setValueAtTime(0.5, t0 + L * 0.7);
+        m.gain.exponentialRampToValueAtTime(0.0001, t0 + L + 0.2);
+        m.connect(c.destination);
+        let t = t0;
+        while (t < t0 + L) {
+          const n = 3 + Math.floor(Math.random() * 3);
+          for (let k = 0; k < n; k++) {
+            tone(c, m, t + Math.random() * 0.018, 2800 + Math.random() * 4400, 0.06 + Math.random() * 0.12, 0.03 + Math.random() * 0.025);
+          }
+          t += 0.065 + Math.random() * 0.055;
+        }
       } catch (e) { /* lyd ikkje tilgjengeleg */ }
     }
-    return { klar, pling, sus };
+    return { klar, melodi, bjoller };
   })();
 
   /* ---------- Animasjon ---------- */
   const Effekt = (function () {
-    const INN = 520, FLY0 = 200, TREFF = 1080, UT = 1180, SLUTT = 1850;
-    let cv = null, c = null, W = 0, H = 0, dpr = 1, sky = null;
+    const NATT = 600, FLY0 = 330, TREFF = 1250, UT = 1450, SLUTT = 2600;
+    let cv = null, c = null, W = 0, H = 0, dpr = 1, skyer = null;
 
     const klemm = (v) => Math.max(0, Math.min(1, v));
     const ut3 = (t) => 1 - Math.pow(1 - t, 3);
-    const innUt = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const innUtSin = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 
     function init() {
       if (cv) return;
@@ -101,67 +118,120 @@
       cv.height = Math.round(H * dpr);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    function tilfeldig(seed) {
+      let a = seed;
+      return function () {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function gauss(rnd) {
+      return (rnd() + rnd() + rnd() + rnd() - 2) / 2;
+    }
 
-    /* Ei sky blir teikna éin gong og gjenbrukt */
-    function lagSky() {
-      const w = 840, h = 460;
+    /* Mjuke, månelyse snøskyer av hundrevis av små dottar */
+    function lagSky(seed) {
+      const w = 1000, h = 460;
       const s = document.createElement("canvas");
       s.width = w;
       s.height = h;
       const g = s.getContext("2d");
-      const form = (dx) => {
+      const rnd = tilfeldig(seed);
+      for (let i = 0; i < 170; i++) {
+        const x = w / 2 + gauss(rnd) * w * 0.42;
+        let y = h * 0.52 + gauss(rnd) * h * 0.26;
+        y = Math.min(y, h * 0.7);
+        const naer = 1 - Math.min(1, Math.abs(x - w / 2) / (w * 0.5));
+        const r = (28 + rnd() * 70) * (0.55 + naer * 0.75);
+        const a = 0.07 + rnd() * 0.1;
+        const gr = g.createRadialGradient(x - r * 0.18, y - r * 0.32, r * 0.05, x, y, r);
+        gr.addColorStop(0, "rgba(255,255,255," + a + ")");
+        gr.addColorStop(0.55, "rgba(232,238,248," + a * 0.65 + ")");
+        gr.addColorStop(1, "rgba(200,212,232,0)");
+        g.fillStyle = gr;
         g.beginPath();
-        [[0.27, 0.6, 0.19], [0.46, 0.43, 0.24], [0.66, 0.52, 0.19], [0.81, 0.64, 0.13], [0.15, 0.68, 0.12]].forEach(([x, y, r]) => {
-          g.moveTo(dx + w * x + r * w, h * y);
-          g.arc(dx + w * x, h * y, r * w, 0, Math.PI * 2);
-        });
-        g.rect(dx + w * 0.15, h * 0.6, w * 0.67, h * 0.2);
-      };
-      g.save();
-      g.shadowColor = "rgba(255,255,255,.95)";
-      g.shadowBlur = 46;
-      g.shadowOffsetX = 10000;
-      g.fillStyle = "#fff";
-      form(-10000);
-      g.fill();
-      g.restore();
-      const gr = g.createLinearGradient(0, h * 0.2, 0, h * 0.82);
-      gr.addColorStop(0, "rgba(255,255,255,.96)");
-      gr.addColorStop(1, "rgba(240,228,234,.9)");
-      g.save();
-      g.shadowColor = "rgba(255,255,255,.7)";
-      g.shadowBlur = 16;
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      /* skugge under, lys ovanpå */
+      g.globalCompositeOperation = "source-atop";
+      let gr = g.createLinearGradient(0, h * 0.2, 0, h * 0.78);
+      gr.addColorStop(0, "rgba(255,250,240,0)");
+      gr.addColorStop(0.55, "rgba(150,164,196,.28)");
+      gr.addColorStop(1, "rgba(86,98,134,.62)");
       g.fillStyle = gr;
-      form(0);
-      g.fill();
-      g.restore();
+      g.fillRect(0, 0, w, h);
+      gr = g.createRadialGradient(w * 0.62, 0, 0, w * 0.62, 0, w * 0.6);
+      gr.addColorStop(0, "rgba(255,246,226,.35)");
+      gr.addColorStop(1, "rgba(255,246,226,0)");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = "source-over";
       return { bilete: s, forhold: h / w };
     }
 
-    function teiknLys(x, y, styrke, t) {
-      const R = 46 * styrke + 6;
-      const g = c.createRadialGradient(x, y, 0, x, y, R);
-      g.addColorStop(0, "rgba(255,255,255," + styrke + ")");
-      g.addColorStop(0.14, "rgba(255,246,214," + 0.95 * styrke + ")");
-      g.addColorStop(0.4, "rgba(255,206,120," + 0.45 * styrke + ")");
+    function snokrystall(x, y, r, rot, a) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot);
+      c.strokeStyle = "rgba(255,255,255," + a + ")";
+      c.lineWidth = Math.max(1, r * 0.12);
+      c.lineCap = "round";
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        c.moveTo(0, 0);
+        c.lineTo(0, -r);
+        c.moveTo(0, -r * 0.55);
+        c.lineTo(-r * 0.26, -r * 0.78);
+        c.moveTo(0, -r * 0.55);
+        c.lineTo(r * 0.26, -r * 0.78);
+        c.rotate(Math.PI / 3);
+      }
+      c.stroke();
+      c.restore();
+    }
+
+    function stjerne(x, y, styrke, t) {
+      const flimmer = 0.92 + Math.sin(t / 45) * 0.08;
+      let g = c.createRadialGradient(x, y, 0, x, y, 80 * styrke);
+      g.addColorStop(0, "rgba(255,236,190," + 0.55 * styrke + ")");
+      g.addColorStop(0.3, "rgba(255,200,110," + 0.22 * styrke + ")");
       g.addColorStop(1, "rgba(255,170,60,0)");
       c.fillStyle = g;
       c.beginPath();
-      c.arc(x, y, R, 0, Math.PI * 2);
+      c.arc(x, y, 80 * styrke, 0, Math.PI * 2);
+      c.fill();
+      g = c.createRadialGradient(x, y, 0, x, y, 11 * styrke);
+      g.addColorStop(0, "rgba(255,255,255," + styrke + ")");
+      g.addColorStop(0.5, "rgba(255,250,232," + 0.9 * styrke + ")");
+      g.addColorStop(1, "rgba(255,230,170,0)");
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(x, y, 11 * styrke, 0, Math.PI * 2);
       c.fill();
       c.save();
       c.translate(x, y);
-      c.rotate(t / 380);
-      const L = 26 * styrke + 4;
-      for (let i = 0; i < 2; i++) {
-        c.rotate(Math.PI / 2);
-        const lg = c.createLinearGradient(-L, 0, L, 0);
-        lg.addColorStop(0, "rgba(255,255,255,0)");
-        lg.addColorStop(0.5, "rgba(255,255,255," + 0.9 * styrke + ")");
-        lg.addColorStop(1, "rgba(255,255,255,0)");
-        c.fillStyle = lg;
-        c.fillRect(-L, -1, L * 2, 2);
-      }
+      c.rotate(t / 900);
+      [[78, 2.2], [34, 1.4]].forEach(([lengd, breidd], k) => {
+        const L = lengd * styrke * flimmer;
+        for (let i = 0; i < 4; i++) {
+          const lg = c.createLinearGradient(0, 0, L, 0);
+          lg.addColorStop(0, "rgba(255,255,255," + 0.95 * styrke + ")");
+          lg.addColorStop(0.35, "rgba(255,240,200," + 0.5 * styrke + ")");
+          lg.addColorStop(1, "rgba(255,220,150,0)");
+          c.fillStyle = lg;
+          c.beginPath();
+          c.moveTo(0, -breidd);
+          c.lineTo(L, 0);
+          c.lineTo(0, breidd);
+          c.closePath();
+          c.fill();
+          c.rotate(Math.PI / 2);
+        }
+        if (k === 0) c.rotate(Math.PI / 4);
+      });
       c.restore();
     }
 
@@ -170,37 +240,38 @@
       o = o || {};
       init();
       storleik();
-      if (!sky) sky = lagSky();
+      if (!skyer) skyer = [lagSky(11), lagSky(29), lagSky(47)];
       const r = el.getBoundingClientRect();
       const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
-      const fraHogre = tx < W / 2;
-      const sx = fraHogre ? W + 40 : -40;
-      const sy = Math.max(-40, Math.min(ty - H * 0.45, H * 0.06));
-      const kx = (sx + tx) / 2 + (fraHogre ? 1 : -1) * W * 0.06;
-      const ky = Math.min(sy, ty) - H * 0.22;
-      const glipe = r.width * 0.55 + 16;
+      const rw = Math.max(r.width, r.height);
+      const side = tx < W / 2 ? 1 : -1;
+      const sx = side > 0 ? W * 0.98 : W * 0.02, sy = -30;
+      const kx = (sx + tx) / 2 + side * W * 0.32;
+      const ky = Math.min(ty, H * 0.32) - H * 0.12;
 
-      const n = o.stor ? 8 : 6;
-      const rader = Math.ceil(n / 2);
-      const skyer = [];
+      /* Skyene legg seg i toppen og driv sakte vidare */
+      const skyTopp = Math.min(H * 0.04, ty - rw - H * 0.3);
+      const skyliste = [];
+      const n = o.stor ? 6 : 5;
       for (let i = 0; i < n; i++) {
-        const venstre = i % 2 === 0;
-        const w = W * (0.44 + Math.random() * 0.22) * (o.stor ? 1.12 : 1);
-        const h = w * sky.forhold;
-        const rad = Math.floor(i / 2);
-        const y = ty + (rad - (rader - 1) / 2) * h * 0.6 + (Math.random() - 0.5) * 16;
-        const x1 = venstre ? tx - glipe - w * 0.9 + Math.random() * 14 : tx + glipe - w * 0.1 - Math.random() * 14;
-        skyer.push({
-          w, h, y, x1,
-          x0: venstre ? -w - 20 : W + 20,
-          x2: venstre ? x1 - W * 0.4 : x1 + W * 0.4,
-          seint: rad * 70 + Math.random() * 60,
-          fase: Math.random() * 6,
-          a: 0.8 + Math.random() * 0.2
+        const fraVenstre = i % 2 === 0;
+        const w = W * (0.85 + Math.random() * 0.45);
+        const h = w * skyer[0].forhold;
+        const y = skyTopp + (i / (n - 1)) * H * 0.2 + (Math.random() - 0.5) * 20 - h * 0.3;
+        const x1 = fraVenstre ? -w * 0.35 + Math.random() * W * 0.25 : W - w * 0.65 - Math.random() * W * 0.25;
+        skyliste.push({
+          bilete: skyer[i % 3].bilete, w, h, y, x1,
+          x0: fraVenstre ? -w * 1.05 : W + w * 0.05,
+          drift: (fraVenstre ? 1 : -1) * (12 + Math.random() * 18),
+          seint: i * 60,
+          a: 0.75 + Math.random() * 0.25
         });
       }
 
-      const partiklar = [], spor = [];
+      /* Stjernehimmel bak skyene */
+      const stjernehimmel = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.6, r: 0.4 + Math.random() * 1.1, f: Math.random() * 6 }));
+
+      const snø = [], støv = [], krystallar = [], spor = [];
       const punkt = (k) => {
         const a = (1 - k) * (1 - k), b = 2 * (1 - k) * k, d = k * k;
         return [a * sx + b * kx + d * tx, a * sy + b * ky + d * ty];
@@ -211,118 +282,195 @@
       function steg(no) {
         const t = no - T0;
         c.clearRect(0, 0, W, H);
+        c.globalCompositeOperation = "source-over";
 
-        const dim = t < INN ? t / INN : t > UT ? Math.max(0, 1 - (t - UT) / (SLUTT - UT)) : 1;
-        if (dim > 0) {
-          const g = c.createRadialGradient(tx, ty, r.width * 0.5, tx, ty, Math.max(W, H));
-          g.addColorStop(0, "rgba(40,0,10,0)");
-          g.addColorStop(0.2, "rgba(40,0,10," + 0.2 * dim + ")");
-          g.addColorStop(1, "rgba(28,0,8," + 0.46 * dim + ")");
+        /* Natta senkar seg, med eit lys rundt luka */
+        const natt = t < NATT ? ut3(t / NATT) : t > UT ? Math.max(0, 1 - (t - UT) / (SLUTT - UT)) : 1;
+        if (natt > 0) {
+          let g = c.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "rgba(4,9,26," + 0.82 * natt + ")");
+          g.addColorStop(0.5, "rgba(8,12,32," + 0.6 * natt + ")");
+          g.addColorStop(1, "rgba(18,4,14," + 0.45 * natt + ")");
           c.fillStyle = g;
           c.fillRect(0, 0, W, H);
+          c.globalCompositeOperation = "destination-out";
+          g = c.createRadialGradient(tx, ty, rw * 0.3, tx, ty, rw * 2.4);
+          g.addColorStop(0, "rgba(0,0,0," + 0.75 * natt + ")");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = g;
+          c.fillRect(0, 0, W, H);
+          c.globalCompositeOperation = "source-over";
+          for (const s of stjernehimmel) {
+            c.fillStyle = "rgba(255,255,255," + natt * (0.35 + 0.5 * Math.abs(Math.sin(t / 380 + s.f))) + ")";
+            c.beginPath();
+            c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            c.fill();
+          }
         }
 
-        for (const s of skyer) {
-          let x, a;
-          if (t < UT) {
-            const k = ut3(klemm((t - s.seint) / INN));
-            x = s.x0 + (s.x1 - s.x0) * k;
-            a = Math.min(1, k * 1.4);
-          } else {
-            const k = ut3(klemm((t - UT) / (SLUTT - UT - 120)));
-            x = s.x1 + (s.x2 - s.x1) * k;
-            a = 1 - k;
-          }
-          c.globalAlpha = a * s.a;
-          c.drawImage(sky.bilete, x, s.y - s.h / 2 + Math.sin(t / 650 + s.fase) * 4, s.w, s.h);
+        /* Skyer */
+        for (const s of skyliste) {
+          const inn = ut3(klemm((t - s.seint) / 900));
+          const x = s.x0 + (s.x1 - s.x0) * inn + s.drift * (t / 1000);
+          const a = (t > UT ? Math.max(0, 1 - (t - UT) / (SLUTT - UT)) : Math.min(1, inn * 1.3)) * s.a;
+          if (a <= 0) continue;
+          c.globalAlpha = a;
+          c.drawImage(s.bilete, x, s.y, s.w, s.h);
         }
         c.globalAlpha = 1;
 
-        if (t >= FLY0 && t < TREFF) {
-          const k = innUt((t - FLY0) / (TREFF - FLY0));
-          const [x, y] = punkt(k);
-          spor.push({ x, y, liv: 1 });
-          for (let i = 0; i < 2; i++) {
-            partiklar.push({
-              x, y,
-              vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4 + 0.4,
-              r: 0.8 + Math.random() * 1.8, liv: 1, fart: 0.025 + Math.random() * 0.02,
-              farge: Math.random() < 0.5 ? "255,236,190" : "255,206,120"
+        /* Snø frå skyene */
+        if (t > 280 && t < SLUTT - 500) {
+          for (let i = 0; i < 4; i++) {
+            const z = Math.random();
+            snø.push({
+              x: Math.random() * W, y: skyTopp + H * (0.08 + Math.random() * 0.2),
+              z, r: 0.7 + z * 2.6, v: 0.6 + z * 2.2, fase: Math.random() * 6, liv: 1
             });
           }
         }
-        for (const p of spor) p.liv -= 0.07;
-        while (spor.length && spor[0].liv <= 0) spor.shift();
+        for (let i = snø.length - 1; i >= 0; i--) {
+          const f = snø[i];
+          f.y += f.v;
+          f.x += Math.sin(t / 500 + f.fase) * 0.4 * (0.5 + f.z);
+          if (f.y > H + 10) { snø.splice(i, 1); continue; }
+          const a = Math.min(1, natt * 1.2) * (0.45 + f.z * 0.5);
+          if (f.z > 0.82) {
+            const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2);
+            g.addColorStop(0, "rgba(255,255,255," + a * 0.7 + ")");
+            g.addColorStop(1, "rgba(255,255,255,0)");
+            c.fillStyle = g;
+            c.beginPath();
+            c.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+          } else {
+            c.fillStyle = "rgba(255,255,255," + a + ")";
+            c.beginPath();
+            c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          }
+          c.fill();
+        }
+
+        /* Julestjerna stuper ned med glitter i halen */
+        c.globalCompositeOperation = "lighter";
+        if (t >= FLY0 && t < TREFF) {
+          const k = innUtSin((t - FLY0) / (TREFF - FLY0));
+          const [x, y] = punkt(k);
+          spor.push({ x, y });
+          if (spor.length > 26) spor.shift();
+          for (let i = 0; i < 3; i++) {
+            støv.push({
+              x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6,
+              vx: (Math.random() - 0.5) * 0.9, vy: Math.random() * 0.6,
+              r: 0.6 + Math.random() * 1.6, liv: 1, fart: 0.012 + Math.random() * 0.014,
+              fase: Math.random() * 6, farge: Math.random() < 0.6 ? "255,214,140" : "255,250,235"
+            });
+          }
+        } else if (spor.length) {
+          spor.shift();
+        }
         if (spor.length > 1) {
           c.lineCap = "round";
           for (let i = 1; i < spor.length; i++) {
-            const p = spor[i], q = spor[i - 1];
-            c.strokeStyle = "rgba(255,224,160," + p.liv * 0.55 + ")";
-            c.lineWidth = 7 * p.liv;
+            const k = i / spor.length;
+            c.strokeStyle = "rgba(255,206,120," + k * 0.5 + ")";
+            c.lineWidth = 12 * k;
             c.beginPath();
-            c.moveTo(q.x, q.y);
-            c.lineTo(p.x, p.y);
+            c.moveTo(spor[i - 1].x, spor[i - 1].y);
+            c.lineTo(spor[i].x, spor[i].y);
+            c.stroke();
+            c.strokeStyle = "rgba(255,250,230," + k * 0.7 + ")";
+            c.lineWidth = 3 * k;
             c.stroke();
           }
         }
         if (t >= FLY0 && t < TREFF) {
-          const [x, y] = punkt(innUt((t - FLY0) / (TREFF - FLY0)));
-          teiknLys(x, y, 1, t);
+          const [x, y] = punkt(innUtSin((t - FLY0) / (TREFF - FLY0)));
+          stjerne(x, y, 1, t);
         }
 
+        /* Treff: lyset blømer, strålar og snøkrystallar */
         if (!treft && t >= TREFF) {
           treft = true;
           if (o.onTreff) o.onTreff();
-          const tal = o.stor ? 64 : 38;
+          const tal = o.stor ? 80 : 48;
           for (let i = 0; i < tal; i++) {
-            const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4.5;
-            partiklar.push({
-              x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1,
-              r: 1 + Math.random() * 2.4, liv: 1, fart: 0.016 + Math.random() * 0.015,
-              farge: Math.random() < 0.5 ? "255,255,255" : "255,214,130"
+            const a = Math.random() * Math.PI * 2, v = 1.2 + Math.random() * 4.8;
+            støv.push({
+              x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2,
+              r: 0.8 + Math.random() * 2, liv: 1, fart: 0.01 + Math.random() * 0.012,
+              fase: Math.random() * 6, farge: Math.random() < 0.5 ? "255,255,255" : "255,210,130"
             });
+          }
+          const kt = o.stor ? 18 : 12;
+          for (let i = 0; i < kt; i++) {
+            const a = (i / kt) * Math.PI * 2 + Math.random() * 0.3, v = 1.6 + Math.random() * 2.6;
+            krystallar.push({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5 + Math.random() * 8, rot: Math.random() * 6, spinn: (Math.random() - 0.5) * 0.06, liv: 1 });
           }
         }
         if (treft) {
-          const k = (t - TREFF) / 520;
+          const k = klemm((t - TREFF) / 1100);
           if (k < 1) {
-            const rr = Math.max(r.width, r.height) * 0.5 + k * 120;
-            const g = c.createRadialGradient(tx, ty, 0, tx, ty, rr);
-            g.addColorStop(0, "rgba(255,248,225," + 0.75 * (1 - k) + ")");
-            g.addColorStop(1, "rgba(255,220,150,0)");
+            const rr = rw * 0.6 + k * 240;
+            let g = c.createRadialGradient(tx, ty, 0, tx, ty, rr);
+            g.addColorStop(0, "rgba(255,246,220," + 0.95 * Math.pow(1 - k, 1.6) + ")");
+            g.addColorStop(0.35, "rgba(255,206,120," + 0.4 * Math.pow(1 - k, 1.6) + ")");
+            g.addColorStop(1, "rgba(255,170,60,0)");
             c.fillStyle = g;
             c.beginPath();
             c.arc(tx, ty, rr, 0, Math.PI * 2);
             c.fill();
-            c.strokeStyle = "rgba(255,240,200," + (1 - k) * 0.9 + ")";
-            c.lineWidth = 3 * (1 - k) + 0.5;
-            c.beginPath();
-            c.arc(tx, ty, rr, 0, Math.PI * 2);
-            c.stroke();
-            if (k < 0.5) teiknLys(tx, ty, 1 - k * 2, t);
+            c.save();
+            c.translate(tx, ty);
+            c.rotate(t / 2400);
+            const L = rw * 0.6 + 60 + k * 200;
+            for (let i = 0; i < 14; i++) {
+              const lg = c.createLinearGradient(0, 0, L, 0);
+              lg.addColorStop(0, "rgba(255,240,200," + 0.38 * (1 - k) + ")");
+              lg.addColorStop(1, "rgba(255,220,150,0)");
+              c.fillStyle = lg;
+              c.beginPath();
+              c.moveTo(0, 0);
+              c.lineTo(L, -L * 0.035);
+              c.lineTo(L, L * 0.035);
+              c.closePath();
+              c.fill();
+              c.rotate((Math.PI * 2) / 14);
+            }
+            c.restore();
+            if (k < 0.35) stjerne(tx, ty, 1 - k / 0.35, t);
           }
         }
 
-        for (const p of partiklar) {
-          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.vx *= 0.98; p.liv -= p.fart;
-          c.fillStyle = "rgba(" + p.farge + "," + Math.max(0, p.liv) + ")";
+        /* Glitter og krystallar */
+        for (let i = støv.length - 1; i >= 0; i--) {
+          const p = støv[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.vx *= 0.985; p.liv -= p.fart;
+          if (p.liv <= 0) { støv.splice(i, 1); continue; }
+          const a = p.liv * (0.55 + 0.45 * Math.sin(t / 60 + p.fase));
+          c.fillStyle = "rgba(" + p.farge + "," + Math.max(0, a) + ")";
           c.beginPath();
-          c.arc(p.x, p.y, p.r * (0.4 + 0.6 * Math.max(0, p.liv)), 0, Math.PI * 2);
+          c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           c.fill();
         }
-        for (let i = partiklar.length - 1; i >= 0; i--) if (partiklar[i].liv <= 0) partiklar.splice(i, 1);
+        c.globalCompositeOperation = "source-over";
+        for (let i = krystallar.length - 1; i >= 0; i--) {
+          const k = krystallar[i];
+          k.x += k.vx; k.y += k.vy; k.vx *= 0.975; k.vy = k.vy * 0.975 + 0.025; k.rot += k.spinn; k.liv -= 0.011;
+          if (k.liv <= 0) { krystallar.splice(i, 1); continue; }
+          snokrystall(k.x, k.y, k.r, k.rot, k.liv * 0.9);
+        }
 
-        if (!ferdig && t >= TREFF + 280) {
+        if (!ferdig && t >= TREFF + 380) {
           ferdig = true;
           if (o.onFerdig) o.onFerdig();
         }
-        if (t < SLUTT || partiklar.length) requestAnimationFrame(steg);
+        if (t < SLUTT || støv.length || krystallar.length) requestAnimationFrame(steg);
         else c.clearRect(0, 0, W, H);
       }
       requestAnimationFrame(steg);
     }
 
-    return { spel, TREFF };
+    return { spel, TREFF, FLY0 };
   })();
 
   window.Lyd = Lyd;

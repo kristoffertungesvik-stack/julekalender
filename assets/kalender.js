@@ -34,14 +34,21 @@
 
   /* ---------- Dato ---------- */
   const luke = (d) => data.luker[String(d)];
-  const opningstid = (d) => new Date(AAR, 11, d);
+  const OPNAR_KL = 7;
+  const opningstid = (d) => new Date(AAR, 11, d, OPNAR_KL);
   const forhandsvis = () => modus === "kal";
   const erOpen = (d) => forhandsvis() || new Date() >= opningstid(d);
   const tilstand = (d) => (opna.has(d) ? "opna" : erOpen(d) ? "klar" : "last");
   const talOpna = () => [...opna].filter((x) => x >= 1 && x <= 24).length;
-  function dagensLuke() {
+  /* Den sist opna datoen (luka som opna seg sist klokka 07.00) */
+  function sisteOpne() {
     const n = new Date();
-    return n.getFullYear() === AAR && n.getMonth() === 11 && n.getDate() <= 24 ? n.getDate() : null;
+    let s = null;
+    for (let d = 1; d <= 24; d++) if (n >= opningstid(d)) s = d;
+    return s;
+  }
+  function dagensLuke() {
+    return new Date() < new Date(AAR, 11, 25) ? sisteOpne() : null;
   }
   function vising() {
     if (modus === "ned") return "ned";
@@ -66,7 +73,7 @@
     $("til").textContent = "til " + data.namn;
     $("lukk").innerHTML = K.symbol("lukk", "symbol", 2.6);
     $("ned-luke-laas").innerHTML = K.symbol("laas", "symbol", 2.4);
-    $("ned-dato").textContent = datotekst(1) + " klokka 00.00";
+    $("ned-dato").textContent = datotekst(1) + " klokka 07.00";
 
     if (erAdmin || erForhandsvising) {
       $("verktoy").hidden = false;
@@ -158,23 +165,22 @@
   /* ---------- Widget og ring ---------- */
   function oppdaterWidget() {
     const n = new Date();
-    const d = dagensLuke();
+    const siste = sisteOpne();
+    const neste = siste === null ? 1 : siste < 24 ? siste + 1 : null;
     let etikett, verdi, knappDag = null;
-    if (n < opningstid(1)) {
+    if (siste === null) {
       etikett = "Første luke om";
       verdi = varigheit(opningstid(1) - n);
-    } else if (d) {
-      if (!opna.has(d)) {
-        etikett = d === 24 ? "Julaftan" : "I dag";
-        verdi = "Luke " + d + " er klar";
-        knappDag = d;
-      } else if (d < 24) {
-        etikett = "Neste luke om";
-        verdi = varigheit(opningstid(d + 1) - n);
-      } else {
-        etikett = "Julaftan";
-        verdi = "God jul, " + data.namn + "!";
-      }
+    } else if (!opna.has(siste) && n < new Date(AAR, 11, 25)) {
+      etikett = siste === 24 ? "Julaftan" : "Klar til å opnast";
+      verdi = "Luke " + siste + " er klar";
+      knappDag = siste;
+    } else if (neste) {
+      etikett = "Neste luke om";
+      verdi = varigheit(opningstid(neste) - n);
+    } else if (n < new Date(AAR, 11, 25)) {
+      etikett = "Julaftan";
+      verdi = "God jul, " + data.namn + "!";
     } else {
       const att = 24 - talOpna();
       etikett = "Jul " + AAR;
@@ -197,7 +203,7 @@
   function trykk(d, knapp) {
     if (animerer) return;
     if (!opna.has(d) && !erOpen(d)) {
-      visBeskjed("Luke " + d + " opnar " + d + ". desember");
+      visBeskjed("Luke " + d + " opnar " + d + ". desember kl. 07.00");
       vibrer([10, 40, 10]);
       return;
     }
@@ -217,7 +223,7 @@
       if (d === 24) Sno.gnistar(knapp);
     };
     if (redusert) {
-      window.Lyd.pling(0);
+      window.Lyd.melodi(0, d);
       opne();
       visArk(d);
       animerer = false;
@@ -225,8 +231,8 @@
     }
     const start = () => {
       knapp.classList.add("ventar");
-      window.Lyd.sus(0.2, 0.85);
-      window.Lyd.pling(window.Effekt.TREFF / 1000);
+      window.Lyd.bjoller(window.Effekt.FLY0 / 1000, (window.Effekt.TREFF - window.Effekt.FLY0) / 1000);
+      window.Lyd.melodi(window.Effekt.TREFF / 1000, d);
       window.Effekt.spel(knapp, {
         stor: d === 24,
         onTreff: opne,
@@ -395,7 +401,7 @@
     if (d) trykk(d, document.querySelector('.luke[data-dag="' + d + '"]'));
   });
   $("ned-luke").addEventListener("click", () => {
-    visBeskjed("Luke 1 opnar 1. desember");
+    visBeskjed("Luke 1 opnar 1. desember kl. 07.00");
     vibrer([10, 40, 10]);
   });
   K.draForALukke($("ark"), $("ark-handtak"), lukk);
