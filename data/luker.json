@@ -1,0 +1,151 @@
+{
+  "versjon": 1,
+  "namn": "Kristine",
+  "fra": "Kristoffer",
+  "aar": 2026,
+  "luker": {
+    "1": {
+      "type": "melding",
+      "tittel": "Velkomen til kalenderen din",
+      "tekst": "Hei, Kristine!\n\nFrå i dag og fram til julaftan ventar det ei ny luke på deg kvar einaste dag. Nokre er små, nokre er litt større, og alle er laga berre til deg.\n\nOg nei, du kan ikkje jukse. Eg har tenkt på det."
+    },
+    "2": {
+      "type": "minne",
+      "tittel": "Der det byrja",
+      "bilete": "",
+      "bildetekst": "[Kvar og når biletet er teke]",
+      "tekst": "[Noko du hugsar frå den dagen.]"
+    },
+    "3": {
+      "type": "dikt",
+      "tittel": "Desember",
+      "linjer": "Når mørkret kjem tidleg\nog kulda kryp inn,\ner det godt å ha deg\nog vite eg er din."
+    },
+    "4": {
+      "type": "kupong",
+      "tittel": "Filmkveld",
+      "tekst": "Du vel film. Eg fiksar snacks, pledd og alt anna. Mobilane ligg i eit anna rom.",
+      "gjeld": "Ein valfri kveld i desember"
+    },
+    "5": {
+      "type": "oppgave",
+      "tittel": "Dagens oppdrag",
+      "tekst": "Send meg eit bilete av det finaste du ser i dag.\n\nDet kan vere kva som helst: snø på eit tre, ein kopp kakao, himmelen. Eg sender eitt tilbake."
+    },
+    "6": {
+      "type": "song",
+      "tittel": "Ein song til deg",
+      "songtittel": "[Songtittel]",
+      "artist": "[Artist]",
+      "url": "",
+      "tekst": "Høyr på denne i kveld.\n\n[Kvifor songen minner deg om ho.]"
+    },
+    "7": {
+      "type": "melding",
+      "tittel": "Tre ting eg likar med deg",
+      "tekst": "",
+      "liste": "[Ting nummer éin]\n[Ting nummer to]\n[Ting nummer tre]",
+      "etter": "Eg kunne skrive mange fleire, men då hadde kalenderen vorte altfor lang."
+    },
+    "8": {
+      "type": "minne",
+      "tittel": "Den turen",
+      "bilete": "",
+      "bildetekst": "[Kvar de var]",
+      "tekst": "[Ei lita setning om turen.]"
+    },
+    "9": {
+      "type": "kupong",
+      "tittel": "Frukost på senga",
+      "tekst": "Med alt du likar best. Du treng berre å vakne.",
+      "gjeld": "Ein helgemorgon du vel sjølv"
+    },
+    "10": {
+      "type": "melding",
+      "tittel": "Visste du at …",
+      "tekst": "… eg tenkjer på deg mykje oftare enn eg seier?\n\nI dag òg. Akkurat no, faktisk."
+    },
+    "11": {
+      "type": "oppgave",
+      "tittel": "Fortel meg noko",
+      "tekst": "Kva er det finaste juleminnet ditt frå då du var lita?\n\nFortel meg det neste gong vi snakkar saman. Eg vil høyre heile historia."
+    },
+    "12": {
+      "type": "dikt",
+      "tittel": "Alt eg treng",
+      "linjer": "Eg treng ikkje gåver\nmed sløyfer og band,\nberre deg her ved sida\nog di hand i mi hand."
+    },
+    "13": {
+      "type": "melding",
+      "tittel": "Luciadagen",
+      "tekst": "I dag er det lucia, og då må ein ha lussekatt.\n\nEg har sikra meg ein til deg. Spør meg om han neste gong vi ser kvarandre."
+    },
+    "14": {
+      "type": "minne",
+      "tittel": "Denne får meg alltid til å le",
+      "bilete": "",
+      "bildetekst": "",
+      "tekst": "[Kva som skjedde.]"
+    },
+    "15": {
+      "type": "kupong",
+      "tittel": "Du bestemmer",
+      "tekst": "Ein heil dag der du bestemmer alt: kvar vi skal, kva vi skal ete og kva vi skal gjere. Eg seier ja til alt.",
+      "gjeld": "Når du vil, før nyttår"
+    },
+    "16": {
+      "type": "melding",
+      "tittel": "Berre for oss",
+      "tekst": "[Ein indre spøk som berre de to skjønar.]"
+    },
+    "17": {
+      "type": "oppgave",
+      "tittel": "Planar for 2027",
+      "tekst": "Skriv ei liste over fem ting du vil at vi skal gjere saman neste år.\n\nSend ho til meg, så lagar eg mi eiga. Så samanliknar vi."
+    },
+    "18": {
+      "type": "song",
+      "tittel": "Ein song til",
+      "songtittel": "[Songtittel]",
+      "artist": "[Artist]",
+      "url": "",
+      "tekst": "[Kvifor du valde akkurat denne.]"
+    },
+    "19": {
+      "type": "melding",
+      "tittel": "Første gong eg såg deg",
+      "tekst": "[Kva du tenkte første gongen du såg ho.]"
+    },
+    "20": {
+      "type": "kupong",
+      "tittel": "Ein lang klem",
+      "tekst": "Utan tidsgrense. Kan brukast så mange gonger du vil.",
+      "gjeld": "Alltid"
+    },
+    "21": {
+      "type": "melding",
+      "tittel": "Den mørkaste dagen",
+      "tekst": "I dag er den kortaste dagen i året.\n\nFrå no av blir det litt lysare kvar dag. Litt slik er det å vere saman med deg."
+    },
+    "22": {
+      "type": "minne",
+      "tittel": "Favorittbiletet mitt",
+      "bilete": "",
+      "bildetekst": "",
+      "tekst": "[Kvifor akkurat dette biletet.]"
+    },
+    "23": {
+      "type": "melding",
+      "tittel": "Berre éi luke att",
+      "tekst": "I morgon er det julaftan.\n\n[Kva de skal gjere i jula, eller kor mykje du gler deg til å sjå ho.]"
+    },
+    "24": {
+      "type": "brev",
+      "tittel": "God jul, Kristine",
+      "bilete": "",
+      "bildetekst": "",
+      "tekst": "[Her skriv du det lengste og mest personlege brevet: kva ho betyr for deg, det beste med året som har gått, og kva du gler deg til.]\n\n[Fleire avsnitt om du vil.]",
+      "signatur": "Glad i deg. Klem frå Kristoffer"
+    }
+  }
+}

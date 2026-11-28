@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1322">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Julekalender</title>
+<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/stil.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="admin">
+<header class="adm-topp">
+  <div class="adm-topp-inn">
+    <div>
+      <p class="adm-eyebrow">Julekalender</p>
+      <h1>Admin</h1>
+    </div>
+    <a class="adm-lenkje" href="./">Opne kalenderen</a>
+  </div>
+</header>
+
+<main class="adm-side">
+  <!-- Innlogging -->
+  <section class="panel" id="logginn">
+    <h2>Kopla til GitHub</h2>
+    <p class="ingress">Admin-sida lagrar endringane rett i repoet ditt. Du treng eit token som berre har tilgang til dette repoet.</p>
+    <form id="logginn-skjema" class="skjema" novalidate>
+      <div class="rad2">
+        <label for="f-owner">Brukarnamn på GitHub<input id="f-owner" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+        <label for="f-repo">Repo<input id="f-repo" autocapitalize="off" spellcheck="false" required></label>
+      </div>
+      <label for="f-token">Token<input id="f-token" type="password" autocomplete="current-password" spellcheck="false" placeholder="github_pat_…" required></label>
+      <label class="avkryss" for="f-hugs"><input type="checkbox" id="f-hugs" checked> Hugs meg på denne eininga</label>
+      <div class="skjema-handling">
+        <button class="knapp-primar" type="submit" id="koplaknapp">Kopla til</button>
+        <p class="status-tekst" id="logginn-status" role="status"></p>
+      </div>
+    </form>
+    <details class="hjelp">
+      <summary>Slik lagar du tokenet</summary>
+      <ol>
+        <li>Gå til github.com, trykk på profilbiletet og vel <b>Settings</b>.</li>
+        <li>Nedst i menyen: <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Gi det namnet «Julekalender» og set <b>Expiration</b> til ein dato etter jul.</li>
+        <li>Under <b>Repository access</b> vel du <b>Only select repositories</b> og vel julekalender-repoet.</li>
+        <li>Under <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> vel du <b>Read and write</b>.</li>
+        <li>Trykk <b>Generate token</b>, kopier tokenet og lim det inn her.</li>
+      </ol>
+      <p>Tokenet blir berre lagra i nettlesaren på denne eininga. Det blir aldri lagt i repoet.</p>
+    </details>
+  </section>
+
+  <!-- Redigering -->
+  <div id="redigering" class="redigering" hidden>
+    <div class="verktoy" id="verktoy">
+      <p class="status-tekst" id="lagre-status" role="status">Alt er lagra.</p>
+      <div class="verktoy-knappar">
+        <button type="button" class="knapp-tekst" id="loggut">Logg ut</button>
+        <button type="button" class="knapp-primar" id="lagre" disabled>Lagra</button>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Oversikt</h2>
+      <p class="ingress" id="oversikt-tekst"></p>
+      <div class="oversikt" id="oversikt"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Innstillingar</h2>
+      <div class="skjema">
+        <div class="rad3">
+          <label for="s-namn">Namnet hennar<input id="s-namn" data-s="namn"></label>
+          <label for="s-fra">Frå<input id="s-fra" data-s="fra"></label>
+          <label for="s-aar">År<input id="s-aar" data-s="aar" type="number" inputmode="numeric" min="2025" max="2035"></label>
+        </div>
+        <p class="hint">Tom linje i ein tekst gir nytt avsnitt. Skriv [slik] for å merke noko du vil fylle inn seinare. Det syner gult og blir rekna som ikkje ferdig.</p>
+      </div>
+    </section>
+
+    <section class="dagar" id="dagar" aria-label="Lukene"></section>
+  </div>
+</main>
+
+<div class="slor" id="slor" hidden>
+  <div class="kort" id="kort" role="dialog" aria-modal="true" aria-labelledby="kort-tittel">
+    <button type="button" class="lukk" id="lukk" aria-label="Lukk førehandsvisinga">×</button>
+    <div class="kort-inn">
+      <div class="segl" id="segl" aria-hidden="true"></div>
+      <p class="kort-meta" id="kort-meta"></p>
+      <h2 id="kort-tittel"></h2>
+      <div class="kort-innhald" id="kort-innhald"></div>
+    </div>
+  </div>
+</div>
+
+<div class="beskjed" id="beskjed" role="status" aria-live="polite"></div>
+
+<script src="assets/kort.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
