@@ -194,3 +194,74 @@ h1 { margin: 2px 0 0; font-size: 34px; line-height: 1.12; font-weight: 700; lett
   .luke, .nr, .glyf, .lite-nr, .foto, .ring .fram, .brytar input, .brytar input::before { transition: none; }
   .luke.opnar, .luke[data-idag="true"][data-state="klar"] { animation: none; }
 }
+
+/* ---------- Animasjonslaget ---------- */
+#effekt { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+.luke.ventar {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 224, 160, .75) !important;
+}
+
+/* ---------- Segmentkontroll og runde knappar i verktøylinja ---------- */
+.segment {
+  display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(0, 0, 0, .2);
+}
+.segment button {
+  height: 30px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: rgba(255, 255, 255, .85);
+  font: 600 14px/1 var(--font-ui); letter-spacing: -.01em;
+  transition: background .25s, color .25s, box-shadow .25s;
+}
+.segment button[aria-checked="true"] { background: #fff; color: #c8162c; box-shadow: 0 3px 8px rgba(0, 0, 0, .15); }
+.segment button:focus-visible, .rund-knapp:focus-visible { outline: 3px solid rgba(255, 255, 255, .85); outline-offset: 2px; }
+.rund-knapp {
+  width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  display: inline-grid; place-items: center; cursor: pointer;
+  background: rgba(255, 255, 255, .2); color: #fff;
+}
+.rund-knapp:active { background: rgba(255, 255, 255, .32); }
+.rund-knapp .symbol { width: 17px; height: 17px; }
+
+/* ---------- Nedteljing før desember ---------- */
+.nedteljing { text-align: center; animation: kjem .6s cubic-bezier(.32, .72, 0, 1); }
+.kalendervising { animation: kjem .6s cubic-bezier(.32, .72, 0, 1); }
+.nedteljing[hidden], .kalendervising[hidden] { display: none; }
+@keyframes kjem { from { opacity: 0; transform: translateY(14px); } }
+.ned-kort { padding: 22px 16px 20px; border-radius: 30px; }
+.ned-etikett { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+.ned-tal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ned-boks {
+  display: grid; justify-items: center; gap: 6px; padding: 14px 0 12px; border-radius: 20px;
+  background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.ned-siffer {
+  display: block; overflow: hidden; height: 1.05em; line-height: 1.05;
+  font-family: var(--font-rund); font-size: clamp(34px, 11vw, 60px); font-weight: 700;
+  letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+}
+.ned-siffer span { display: inline-block; }
+.ned-siffer span.rull { animation: rull .5s cubic-bezier(.32, .72, 0, 1); }
+@keyframes rull { from { transform: translateY(70%); opacity: 0; filter: blur(3px); } }
+.ned-namn { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .72); }
+.ned-dato { margin: 16px 0 0; font-size: 15px; color: rgba(255, 255, 255, .86); }
+
+.ned-luke {
+  position: relative; display: grid; place-items: center; width: 132px; height: 132px; margin: 36px auto 0;
+  padding: 0; border: 0; border-radius: 34px; cursor: pointer; color: #fff;
+  background: rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .28), 0 18px 40px rgba(50, 0, 10, .3);
+  animation: svev 4.5s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.ned-luke:focus-visible { outline: 3px solid rgba(255, 255, 255, .9); outline-offset: 4px; }
+.ned-luke-nr { font-family: var(--font-rund); font-size: 64px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.ned-luke-laas { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; opacity: .6; }
+.ned-luke-laas .symbol { width: 100%; height: 100%; display: block; }
+@keyframes svev { 50% { transform: translateY(-8px); } }
+.ned-under { margin: 14px 0 0; font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nedteljing, .kalendervising, .ned-luke, .ned-siffer span.rull { animation: none; }
+  .luke.ventar { transform: none; }
+}

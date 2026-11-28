@@ -1,4 +1,4 @@
-/* Kalendersida: les innhaldet, bygg flisene, opne luker og vis arket. */
+/* Kalendersida: nedteljing før desember, flisene i desember, animasjon når ei luke opnar seg, og arket. */
 (function () {
   "use strict";
 
@@ -11,8 +11,10 @@
   let data = K.normaliser(K.STANDARD);
   let AAR = data.aar;
   let opna = new Set();
-  let forhandsvis = false;
+  let modus = null;          // null = følgj datoen, "ned" = vis nedteljing, "kal" = vis alle luker opne (berre for deg)
   let sisteKnapp = null;
+  let animerer = false;
+  let visingNo = null;
 
   const erForhandsvising = !!window.JULEKALENDER_FORHANDSVIS;
   const erAdmin = (function () {
@@ -33,12 +35,18 @@
   /* ---------- Dato ---------- */
   const luke = (d) => data.luker[String(d)];
   const opningstid = (d) => new Date(AAR, 11, d);
-  const erOpen = (d) => forhandsvis || new Date() >= opningstid(d);
+  const forhandsvis = () => modus === "kal";
+  const erOpen = (d) => forhandsvis() || new Date() >= opningstid(d);
   const tilstand = (d) => (opna.has(d) ? "opna" : erOpen(d) ? "klar" : "last");
   const talOpna = () => [...opna].filter((x) => x >= 1 && x <= 24).length;
   function dagensLuke() {
     const n = new Date();
     return n.getFullYear() === AAR && n.getMonth() === 11 && n.getDate() <= 24 ? n.getDate() : null;
+  }
+  function vising() {
+    if (modus === "ned") return "ned";
+    if (modus === "kal") return "kal";
+    return new Date() < opningstid(1) ? "ned" : "kal";
   }
   const stor = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const datotekst = (d) => stor(K.VEKEDAG[opningstid(d).getDay()]) + " " + d + ". desember";
@@ -57,14 +65,16 @@
     $("overtittel").textContent = "Desember " + AAR;
     $("til").textContent = "til " + data.namn;
     $("lukk").innerHTML = K.symbol("lukk", "symbol", 2.6);
+    $("ned-luke-laas").innerHTML = K.symbol("laas", "symbol", 2.4);
+    $("ned-dato").textContent = datotekst(1) + " klokka 00.00";
 
     if (erAdmin || erForhandsvising) {
       $("verktoy").hidden = false;
+      $("nullstill").innerHTML = K.symbol("nullstill", "symbol", 2.2);
+      $("tiladmin").innerHTML = K.symbol("blyant", "symbol", 2);
       if (erForhandsvising) {
-        $("verktoy-merk").textContent = "Førehandsvising: slå på «Opne alle» for å sjå alle lukene.";
+        $("verktoy-merk").textContent = "Test: vel «Alle luker» for å opne lukene. Knappen med pila lukkar alle att.";
         $("tiladmin").remove();
-        $("forhandsvis").checked = true;
-        forhandsvis = true;
       }
     }
 
@@ -101,7 +111,18 @@
     oppdater();
   }
 
+  function bytVising() {
+    const v = vising();
+    if (v === visingNo) return;
+    visingNo = v;
+    $("nedteljing").hidden = v !== "ned";
+    $("kalendervising").hidden = v !== "kal";
+    document.querySelectorAll(".segment button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modus === v)));
+    if (v === "ned") oppdaterNed(true);
+  }
+
   function oppdater() {
+    bytVising();
     const idag = dagensLuke();
     document.querySelectorAll(".luke").forEach((b) => {
       const d = Number(b.dataset.dag);
@@ -113,6 +134,28 @@
     oppdaterWidget();
   }
 
+  /* ---------- Nedteljinga ---------- */
+  const sist = {};
+  function settSiffer(id, verdi, fyrste) {
+    const el = $(id);
+    const tekst = String(verdi);
+    if (sist[id] === tekst) return;
+    sist[id] = tekst;
+    el.innerHTML = '<span class="' + (fyrste || redusert ? "" : "rull") + '">' + tekst + "</span>";
+  }
+  function oppdaterNed(fyrste) {
+    const ms = Math.max(0, opningstid(1) - new Date());
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400), t = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sek = s % 60;
+    settSiffer("ned-d", d, fyrste);
+    settSiffer("ned-t", String(t).padStart(2, "0"), fyrste);
+    settSiffer("ned-m", String(m).padStart(2, "0"), fyrste);
+    settSiffer("ned-s", String(sek).padStart(2, "0"), fyrste);
+    $("ned-d-namn").textContent = d === 1 ? "dag" : "dagar";
+    $("ned-tal").setAttribute("aria-label", d + " dagar, " + t + " timar, " + m + " minutt att");
+  }
+
+  /* ---------- Widget og ring ---------- */
   function oppdaterWidget() {
     const n = new Date();
     const d = dagensLuke();
@@ -152,24 +195,50 @@
 
   /* ---------- Opne ei luke ---------- */
   function trykk(d, knapp) {
+    if (animerer) return;
     if (!opna.has(d) && !erOpen(d)) {
       visBeskjed("Luke " + d + " opnar " + d + ". desember");
       vibrer([10, 40, 10]);
       return;
     }
     sisteKnapp = knapp;
-    if (!opna.has(d)) {
+    if (opna.has(d)) { visArk(d); return; }
+
+    animerer = true;
+    window.Lyd.klar();
+    const opne = () => {
       opna.add(d);
       lagreOpna();
-      knapp.classList.remove("opnar");
+      knapp.classList.remove("ventar", "opnar");
       void knapp.offsetWidth;
       knapp.classList.add("opnar");
       oppdater();
-      vibrer(12);
-      if (d === 24 && !redusert) setTimeout(() => Sno.gnistar(knapp), 200);
-      setTimeout(() => visArk(d), redusert ? 0 : 420);
-    } else {
+      vibrer(15);
+      if (d === 24) Sno.gnistar(knapp);
+    };
+    if (redusert) {
+      window.Lyd.pling(0);
+      opne();
       visArk(d);
+      animerer = false;
+      return;
+    }
+    const start = () => {
+      knapp.classList.add("ventar");
+      window.Lyd.sus(0.2, 0.85);
+      window.Lyd.pling(window.Effekt.TREFF / 1000);
+      window.Effekt.spel(knapp, {
+        stor: d === 24,
+        onTreff: opne,
+        onFerdig: () => { visArk(d); animerer = false; }
+      });
+    };
+    const r = knapp.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight - 40) {
+      knapp.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(start, 450);
+    } else {
+      start();
     }
   }
 
@@ -234,9 +303,9 @@
   }
 
   let beskjedTid;
-  function visBeskjed(t) {
+  function visBeskjed(t, symbol) {
     const b = $("beskjed");
-    b.innerHTML = K.symbol("laas", "symbol", 2.4) + "<span>" + K.esc(t) + "</span>";
+    b.innerHTML = K.symbol(symbol || "laas", "symbol", 2.4) + "<span>" + K.esc(t) + "</span>";
     b.classList.add("vis");
     clearTimeout(beskjedTid);
     beskjedTid = setTimeout(() => b.classList.remove("vis"), 2200);
@@ -304,6 +373,7 @@
       });
     }
     function gnistar(el) {
+      if (redusert) return;
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const fargar = ["#ffffff", "#ffd27a", "#ffb340", "#ff6b5e"];
@@ -324,6 +394,10 @@
     const d = Number(e.currentTarget.dataset.dag);
     if (d) trykk(d, document.querySelector('.luke[data-dag="' + d + '"]'));
   });
+  $("ned-luke").addEventListener("click", () => {
+    visBeskjed("Luke 1 opnar 1. desember");
+    vibrer([10, 40, 10]);
+  });
   K.draForALukke($("ark"), $("ark-handtak"), lukk);
   document.addEventListener("keydown", (e) => {
     if ($("slor").hidden) return;
@@ -338,12 +412,18 @@
       else if (!e.shiftKey && document.activeElement === siste) { e.preventDefault(); forste.focus(); }
     }
   });
-  $("forhandsvis").addEventListener("change", (e) => { forhandsvis = e.target.checked; vibrer(8); oppdater(); });
+  document.querySelectorAll(".segment button").forEach((b) => {
+    b.addEventListener("click", () => {
+      modus = b.dataset.modus;
+      vibrer(8);
+      oppdater();
+    });
+  });
   $("nullstill").addEventListener("click", () => {
     opna.clear();
     lagreOpna();
     oppdater();
-    visBeskjed("Alle lukene er lukka att på denne eininga");
+    visBeskjed("Alle lukene er lukka att", "nullstill");
   });
 
   /* ---------- Start ---------- */
@@ -359,7 +439,13 @@
     opna = lesOpna();
     bygg();
     Sno.start();
-    setInterval(oppdater, 30000);
+    let teljar = 0;
+    setInterval(() => {
+      teljar++;
+      if (vising() !== visingNo) oppdater();
+      if (visingNo === "ned") oppdaterNed();
+      if (teljar % 30 === 0) oppdater();
+    }, 1000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) oppdater(); });
   }
   start();

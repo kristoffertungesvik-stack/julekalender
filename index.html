@@ -6,15 +6,15 @@
 <meta name="theme-color" content="#c8162c">
 <meta name="robots" content="noindex, nofollow">
 <title>Julekalender</title>
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png?v=3">
-<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png?v=4">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Julekalender">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="assets/stil.css?v=3">
-<link rel="stylesheet" href="assets/kalender.css?v=3">
+<link rel="stylesheet" href="assets/stil.css?v=4">
+<link rel="stylesheet" href="assets/kalender.css?v=4">
 </head>
 <body>
 <canvas id="sno" aria-hidden="true"></canvas>
@@ -22,10 +22,13 @@
 <div class="side">
   <div class="verktoy" id="verktoy" hidden>
     <div class="verktoy-rad glas">
-      <label class="brytar" for="forhandsvis"><input type="checkbox" id="forhandsvis" role="switch"> Opne alle</label>
+      <div class="segment" role="radiogroup" aria-label="Kva du vil sjå">
+        <button type="button" role="radio" aria-checked="true" data-modus="ned">Nedteljing</button>
+        <button type="button" role="radio" aria-checked="false" data-modus="kal">Alle luker</button>
+      </div>
       <span class="verktoy-knappar">
-        <button type="button" class="kapsel" id="nullstill">Lukk alle</button>
-        <a class="kapsel" href="admin.html" id="tiladmin">Rediger</a>
+        <button type="button" class="rund-knapp" id="nullstill" aria-label="Lukk alle lukene att" title="Lukk alle lukene att"></button>
+        <a class="rund-knapp" href="admin.html" id="tiladmin" aria-label="Rediger innhaldet" title="Rediger innhaldet"></a>
       </span>
     </div>
     <p class="verktoy-merk" id="verktoy-merk">Berre du ser denne linja, fordi du er logga inn i admin på denne eininga.</p>
@@ -37,31 +40,52 @@
     <p class="til" id="til"></p>
   </header>
 
-  <section class="widget glas" aria-live="polite">
-    <div class="widget-tekst">
-      <p class="widget-etikett" id="widget-etikett"></p>
-      <p class="widget-verdi" id="widget-verdi"></p>
-      <button type="button" class="widget-knapp" id="widget-knapp" hidden>Opne luka</button>
+  <section class="nedteljing" id="nedteljing" hidden>
+    <div class="ned-kort glas">
+      <p class="ned-etikett">Første luke opnar om</p>
+      <div class="ned-tal" role="timer" aria-live="off" id="ned-tal">
+        <div class="ned-boks"><span class="ned-siffer" id="ned-d">0</span><span class="ned-namn" id="ned-d-namn">dagar</span></div>
+        <div class="ned-boks"><span class="ned-siffer" id="ned-t">0</span><span class="ned-namn">timar</span></div>
+        <div class="ned-boks"><span class="ned-siffer" id="ned-m">0</span><span class="ned-namn">min</span></div>
+        <div class="ned-boks"><span class="ned-siffer" id="ned-s">0</span><span class="ned-namn">sek</span></div>
+      </div>
+      <p class="ned-dato" id="ned-dato">Tysdag 1. desember klokka 00.00</p>
     </div>
-    <div class="ring" role="img" id="ring" aria-label="">
-      <svg viewBox="0 0 78 78" aria-hidden="true">
-        <defs>
-          <linearGradient id="ringfarge" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset="1" stop-color="#ffd27a"/>
-          </linearGradient>
-        </defs>
-        <circle class="spor" cx="39" cy="39" r="33"/>
-        <circle class="fram" id="ring-fram" cx="39" cy="39" r="33"/>
-      </svg>
-      <div class="ring-tal" aria-hidden="true"><b id="ring-tal">0</b><span>av 24</span></div>
-    </div>
+    <button type="button" class="ned-luke" id="ned-luke" aria-label="Luke 1, låst til 1. desember">
+      <span class="ned-luke-nr">1</span>
+      <span class="ned-luke-laas" id="ned-luke-laas" aria-hidden="true"></span>
+    </button>
+    <p class="ned-under">Luke 1 ventar på deg</p>
   </section>
 
-  <main>
-    <div class="kalender" id="kalender"></div>
-    <p class="notis">Ei ny luke opnar seg kvar natt klokka 00.00. Legg sida til på heimeskjermen, så opnar ho seg som ein app.</p>
-  </main>
+  <div class="kalendervising" id="kalendervising" hidden>
+    <section class="widget glas" aria-live="polite">
+      <div class="widget-tekst">
+        <p class="widget-etikett" id="widget-etikett"></p>
+        <p class="widget-verdi" id="widget-verdi"></p>
+        <button type="button" class="widget-knapp" id="widget-knapp" hidden>Opne luka</button>
+      </div>
+      <div class="ring" role="img" id="ring" aria-label="">
+        <svg viewBox="0 0 78 78" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringfarge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#ffd27a"/>
+            </linearGradient>
+          </defs>
+          <circle class="spor" cx="39" cy="39" r="33"/>
+          <circle class="fram" id="ring-fram" cx="39" cy="39" r="33"/>
+        </svg>
+        <div class="ring-tal" aria-hidden="true"><b id="ring-tal">0</b><span>av 24</span></div>
+      </div>
+    </section>
+
+    <main>
+      <div class="kalender" id="kalender"></div>
+    </main>
+  </div>
+
+  <p class="notis">Ei ny luke opnar seg kvar natt klokka 00.00. Legg sida til på heimeskjermen, så opnar ho seg som ein app.</p>
 </div>
 
 <div class="slor" id="slor" hidden>
@@ -86,7 +110,8 @@
 
 <div class="beskjed" id="beskjed" role="status" aria-live="polite"></div>
 
-<script src="assets/kort.js?v=3"></script>
-<script src="assets/kalender.js?v=3"></script>
+<script src="assets/kort.js?v=4"></script>
+<script src="assets/effekt.js?v=4"></script>
+<script src="assets/kalender.js?v=4"></script>
 </body>
 </html>

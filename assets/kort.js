@@ -27,6 +27,8 @@
   const SYMBOL = {
     laas: '<rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     lukk: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    nullstill: '<path d="M4.8 12a7.2 7.2 0 1 0 2.1-5.1"/><path d="M4.6 4.4v4.2h4.2"/>',
+    blyant: '<path d="M14.6 5.4l4 4L9 19H5v-4z"/><path d="M12.6 7.4l4 4"/>',
     venstre: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
     hogre: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
     hake: '<path d="M5.5 12.5l4.2 4.2L18.5 8"/>',
