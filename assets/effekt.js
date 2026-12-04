@@ -90,7 +90,19 @@
         }
       } catch (e) { /* lyd ikkje tilgjengeleg */ }
     }
-    return { klar, melodi, bjoller };
+    /* Kort, glad tone når eit svar er rett */
+    function rett() {
+      const c = klar();
+      if (!c) return;
+      try {
+        const m = c.createGain();
+        m.gain.value = 0.28;
+        m.connect(c.destination);
+        const t = c.currentTime + 0.02;
+        [[84, 0], [88, 0.09], [91, 0.18]].forEach(([n, d]) => celesta(c, m, t + d, n, 0.8));
+      } catch (e) { /* lyd ikkje tilgjengeleg */ }
+    }
+    return { klar, melodi, bjoller, rett };
   })();
 
   /* ---------- Animasjon ---------- */

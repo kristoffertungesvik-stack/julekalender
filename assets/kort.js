@@ -9,6 +9,7 @@
     kupong: "Kupong",
     oppgave: "Oppgåve",
     song: "Song",
+    gaate: "Gåter",
     brev: "Julebrev"
   };
 
@@ -21,7 +22,8 @@
     kupong: '<path d="M3.5 7.5h17v3a1.8 1.8 0 0 0 0 3.6v3.4h-17v-3.4a1.8 1.8 0 0 0 0-3.6z"/><path d="M14.5 8v9.5" stroke-dasharray="1.4 1.9"/>',
     oppgave: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
     song: '<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/>',
-    brev: '<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="M4 7.5l8 5.8 8-5.8"/>'
+    brev: '<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="M4 7.5l8 5.8 8-5.8"/>',
+    gaate: '<circle cx="8" cy="14.5" r="4.2"/><path d="M11 11.5l8.5-8.5M16.5 6l2.5 2.5M14.5 8l2 2"/>'
   };
 
   const SYMBOL = {
@@ -44,7 +46,8 @@
     kupong: ["tittel", "tekst", "gjeld"],
     oppgave: ["tittel", "tekst"],
     song: ["tittel", "songtittel", "artist", "url", "tekst"],
-    brev: ["tittel", "tekst", "signatur", "bildetekst"]
+    brev: ["tittel", "tekst", "signatur", "bildetekst"],
+    gaate: ["tittel", "tekst", "gaate1", "svar1", "gaate2", "svar2", "gaate3", "svar3", "gaate4", "svar4", "gaate5", "svar5", "etter", "beskjed"]
   };
 
   const STANDARD = {
@@ -195,6 +198,143 @@
     return l.bildetekst ? '<p class="bildetekst">' + fyll(l.bildetekst) + "</p>" : "";
   }
 
+  /* ---------- Gåter: ho skriv inn svaret og får vite om det er rett ---------- */
+  function gaater(l) {
+    const ut = [];
+    for (let i = 1; i <= 5; i++) {
+      const q = String(l["gaate" + i] || "").trim(), a = String(l["svar" + i] || "").trim();
+      if (q && a) ut.push({ q, a });
+    }
+    return ut;
+  }
+  const GAATE_NOKKEL = "julekalender-gaater";
+  function lesLoyst(dag) {
+    try { return new Set((JSON.parse(localStorage.getItem(GAATE_NOKKEL) || "{}")[dag]) || []); } catch (e) { return new Set(); }
+  }
+  function lagreLoyst(dag, sett) {
+    try {
+      const alle = JSON.parse(localStorage.getItem(GAATE_NOKKEL) || "{}");
+      alle[dag] = [...sett];
+      localStorage.setItem(GAATE_NOKKEL, JSON.stringify(alle));
+    } catch (e) { /* ingen lagring */ }
+  }
+  function norm(t) {
+    return String(t || "").toLowerCase().normalize("NFC")
+      .replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\s+/g, " ").trim();
+  }
+  function alternativ(svar) {
+    return String(svar || "").split(/\s*(?:\/|,|\||\beller\b)\s*/i).map(norm).filter(Boolean);
+  }
+  function avstand(a, b) {
+    const m = a.length, n = b.length;
+    if (Math.abs(m - n) > 1) return 2;
+    let forre = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const no = [i];
+      for (let j = 1; j <= n; j++) no[j] = Math.min(forre[j] + 1, no[j - 1] + 1, forre[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      forre = no;
+    }
+    return forre[n];
+  }
+  function erRett(svar, gissing) {
+    const g = norm(gissing);
+    if (!g) return false;
+    const ord = g.split(" ");
+    return alternativ(svar).some((a) => a === g || ord.includes(a) || (a.length >= 4 && (avstand(a, g) <= 1 || ord.some((o) => avstand(a, o) <= 1))));
+  }
+  const fyrsteSvar = (svar) => {
+    const f = String(svar || "").split(/\s*(?:\/|,|\||\beller\b)\s*/i)[0].trim();
+    return f.charAt(0).toUpperCase() + f.slice(1);
+  };
+  const til64 = (t) => btoa(unescape(encodeURIComponent(t)));
+  const fra64 = (t) => decodeURIComponent(escape(atob(t)));
+
+  function gaateRett(svar) {
+    return '<p class="gaate-rett">' + svg(SYMBOL.hake, "hake", 3) + "<b>" + esc(fyrsteSvar(svar)) + "</b><span>Rett!</span></p>";
+  }
+  function gaateHtml(dag, l, o) {
+    const liste = gaater(l);
+    const loyst = o.utkast ? new Set() : lesLoyst(dag);
+    const alleLoyst = liste.length > 0 && liste.every((_, i) => loyst.has(i));
+    let h = '<div class="gaater" data-dag="' + dag + '"' + (o.utkast ? ' data-forhandsvis="1"' : "") + ">";
+    h += '<div class="gaate-framdrift"><span class="gaate-prikkar">' + liste.map((_, i) => "<i" + (loyst.has(i) ? ' class="ok"' : "") + "></i>").join("") +
+      '</span><span class="gaate-tal" aria-live="polite">' + [...loyst].filter((i) => i < liste.length).length + " av " + liste.length + " løyst</span></div>";
+    liste.forEach((g, i) => {
+      const ok = loyst.has(i);
+      h += '<div class="gaate' + (ok ? " ok" : "") + '" data-i="' + i + '" data-svar="' + til64(g.a) + '">' +
+        '<div class="gaate-hovud"><span class="gaate-nr">' + (i + 1) + '</span><p class="gaate-sporsmal">' + fyll(g.q).replace(/\n/g, "<br>") + "</p></div>" +
+        (ok ? gaateRett(g.a) :
+          '<form class="gaate-form" novalidate>' +
+            '<input class="gaate-felt" id="gaate-' + dag + "-" + i + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Skriv svaret ditt …" aria-label="Svar på gåte ' + (i + 1) + '">' +
+            '<button type="submit" class="gaate-sjekk">Sjekk</button>' +
+          "</form>") +
+        '<p class="gaate-melding" aria-live="polite"></p>' +
+      "</div>";
+    });
+    h += "</div>";
+    h += avsnitt(l.etter);
+    h += '<div class="hemmeleg' + (alleLoyst ? " open" : "") + '">' +
+      '<div class="hemmeleg-laast">' + svg(SYMBOL.laas, "symbol", 2.2) + "<span>Løys alle gåtene for å opne den hemmelege beskjeden</span></div>" +
+      '<div class="hemmeleg-innhald" data-beskjed="' + til64(l.beskjed || "") + '">' + (alleLoyst ? hemmelegTekst(l.beskjed) : "") + "</div>" +
+    "</div>";
+    return h;
+  }
+  function hemmelegTekst(beskjed) {
+    return '<p class="hemmeleg-tittel">Den hemmelege beskjeden</p>' + avsnitt(beskjed) +
+      '<div class="hemmeleg-hjarte">' + svg(IKON.melding, "hjarte", 1.6) + "</div>";
+  }
+  const FEIL = ["Ikkje heilt. Prøv igjen!", "Hmm, ikkje det eg tenkte på.", "Nesten? Prøv ein gong til."];
+  document.addEventListener("submit", (e) => {
+    const form = e.target.closest && e.target.closest(".gaate-form");
+    if (!form) return;
+    e.preventDefault();
+    const boks = form.closest(".gaate");
+    const gaaterEl = boks.closest(".gaater");
+    const felt = form.querySelector(".gaate-felt");
+    const melding = boks.querySelector(".gaate-melding");
+    const svar = fra64(boks.dataset.svar);
+    if (!felt.value.trim()) { felt.focus(); return; }
+    if (erRett(svar, felt.value)) {
+      boks.classList.add("ok", "rett-no");
+      form.outerHTML = gaateRett(svar);
+      melding.textContent = "";
+      if (navigator.vibrate) navigator.vibrate(18);
+      if (window.Lyd && window.Lyd.rett) { try { window.Lyd.rett(); } catch (err) { /* ok */ } }
+      const dag = Number(gaaterEl.dataset.dag);
+      const alle = [...gaaterEl.querySelectorAll(".gaate")];
+      const loyst = new Set(alle.map((b, i) => (b.classList.contains("ok") ? i : -1)).filter((i) => i >= 0));
+      if (!gaaterEl.dataset.forhandsvis) lagreLoyst(dag, loyst);
+      gaaterEl.querySelectorAll(".gaate-prikkar i").forEach((p, i) => p.classList.toggle("ok", loyst.has(i)));
+      gaaterEl.querySelector(".gaate-tal").textContent = loyst.size + " av " + alle.length + " løyst";
+      if (loyst.size === alle.length) {
+        const hem = gaaterEl.parentElement.querySelector(".hemmeleg");
+        const inn = hem.querySelector(".hemmeleg-innhald");
+        inn.innerHTML = hemmelegTekst(fra64(inn.dataset.beskjed));
+        setTimeout(() => {
+          hem.classList.add("open", "opnar-no");
+          if (window.Lyd && window.Lyd.melodi) { try { window.Lyd.melodi(0.05, 24); } catch (err) { /* ok */ } }
+          if (navigator.vibrate) navigator.vibrate([20, 60, 20]);
+          setTimeout(() => hem.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+        }, 450);
+      } else {
+        const neste = gaaterEl.querySelector(".gaate:not(.ok) .gaate-felt");
+        if (neste) setTimeout(() => neste.focus({ preventScroll: false }), 350);
+      }
+    } else {
+      const forsok = Number(boks.dataset.forsok || 0) + 1;
+      boks.dataset.forsok = forsok;
+      boks.classList.remove("feil");
+      void boks.offsetWidth;
+      boks.classList.add("feil");
+      if (navigator.vibrate) navigator.vibrate([12, 50, 12]);
+      const f = fyrsteSvar(svar);
+      melding.textContent = forsok >= 2
+        ? FEIL[(forsok - 1) % FEIL.length] + " Tips: Ordet byrjar på «" + f.charAt(0).toUpperCase() + "» og har " + f.length + " bokstavar."
+        : FEIL[0];
+      felt.select();
+    }
+  });
+
   /* Lagar HTML-innhaldet i arket for éi luke. o = { fra, utkast, bileteSrc } */
   function innhald(dag, l, o) {
     o = o || {};
@@ -257,6 +397,9 @@
         }
         break;
       }
+      case "gaate":
+        h += avsnitt(l.tekst) + gaateHtml(dag, l, o);
+        break;
       case "brev":
         h += '<div class="brev">' + avsnitt(l.tekst) + (l.signatur ? '<p class="signatur">' + svg(IKON.melding, "hjarte", 1.8) + "<span>" + fyll(l.signatur) + "</span></p>" : "") + "</div>";
         break;
@@ -298,6 +441,11 @@
     if (felt.some((k) => /\[[^\]]+\]/.test(String(l[k] || "")))) m.push("Har tekst i [klammer] som skal bytast ut");
     if (l.type === "minne" && !l.bilete) m.push("Manglar bilete");
     if (l.type === "song" && !String(l.url || "").trim()) m.push("Manglar lenkje til songen");
+    if (l.type === "gaate") {
+      if (!gaater(l).length) m.push("Manglar minst éi gåte med svar");
+      for (let i = 1; i <= 5; i++) if (String(l["gaate" + i] || "").trim() && !String(l["svar" + i] || "").trim()) m.push("Gåte " + i + " manglar svar");
+      if (!String(l.beskjed || "").trim()) m.push("Manglar den hemmelege beskjeden");
+    }
     const harTekst = felt.filter((k) => k !== "tittel").some((k) => String(l[k] || "").trim());
     if (!harTekst && !l.bilete) m.push("Luka er tom");
     return m;

@@ -35,6 +35,21 @@
       { k: "artist", l: "Artist", t: "input" },
       { k: "tekst", l: "Tekst", t: "area", rader: 3 }
     ],
+    gaate: [
+      { k: "tekst", l: "Innleiing", t: "area", rader: 4 },
+      { k: "gaate1", l: "Gåte 1", t: "area", rader: 3 },
+      { k: "svar1", l: "Svar på gåte 1", t: "input", hint: "Fleire rette svar kan skiljast med /, til dømes: tid / tida. Små skrivefeil blir godtekne." },
+      { k: "gaate2", l: "Gåte 2", t: "area", rader: 3 },
+      { k: "svar2", l: "Svar på gåte 2", t: "input", hint: "Fleire rette svar kan skiljast med /, til dømes: tid / tida. Små skrivefeil blir godtekne." },
+      { k: "gaate3", l: "Gåte 3", t: "area", rader: 3 },
+      { k: "svar3", l: "Svar på gåte 3", t: "input", hint: "Fleire rette svar kan skiljast med /, til dømes: tid / tida. Små skrivefeil blir godtekne." },
+      { k: "gaate4", l: "Gåte 4 (valfri)", t: "area", rader: 3 },
+      { k: "svar4", l: "Svar på gåte 4", t: "input", hint: "Fleire rette svar kan skiljast med /, til dømes: tid / tida. Små skrivefeil blir godtekne." },
+      { k: "gaate5", l: "Gåte 5 (valfri)", t: "area", rader: 3 },
+      { k: "svar5", l: "Svar på gåte 5", t: "input", hint: "Fleire rette svar kan skiljast med /, til dømes: tid / tida. Små skrivefeil blir godtekne." },
+      { k: "etter", l: "Tekst under gåtene (valfri)", t: "area", rader: 2 },
+      { k: "beskjed", l: "Den hemmelege beskjeden", t: "area", rader: 4, hint: "Kjem fram når alle gåtene er løyste." }
+    ],
     brev: [
       { k: "tekst", l: "Brevet", t: "area", rader: 12 },
       { k: "signatur", l: "Signatur", t: "input" }

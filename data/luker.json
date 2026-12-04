@@ -38,11 +38,19 @@
       "gjeld": "11.-13. desember"
     },
     "5": {
-      "type": "oppgave",
+      "type": "gaate",
       "tittel": "Dagens oppdrag",
-      "tekst": "I dag har eg laga ei lito oppgave til deg❤️ Du må løysa tre små gåter for å finna den hemmelege beskjeden min til deg. Lykke til 😘\n\n1. Eg har ingen venger, men får tida til å fly. Eg kan ikkje kjøpast, men er noko av det finaste me kan gi kvarandre. Kva er eg?\n\n2. Eg blir større jo meir du deler meg, men eg kan ikkje haldast i hendene. Kva er eg?\n\n3. Eg er noko me har skapt heilt sidan me møttest, og noko me kjem til å skapa mykje meir av. Kva er eg?\n\nNår du har funne alle tre svaro, vett du tre av dei tingo som betyr aller mest for meg når det komme til oss. ❤️",
-      "bildetekst": "8. oktober 2023",
-      "bilete": "bilete/luke-05-1796422218011.jpg"
+      "tekst": "I dag har eg laga ei litt vanskelegare oppgåve til deg, Kristine ❤️ Du må løysa tre små gåter for å finna den hemmelege beskjeden min til deg. Lykke til, jento mi 😘",
+      "gaate1": "Eg har ingen venger, men får tida til å fly. Eg kan ikkje kjøpast, men er noko av det finaste me kan gi kvarandre. Kva er eg?",
+      "svar1": "Tid / tida / tiden",
+      "gaate2": "Eg blir større jo meir du deler meg, men eg kan ikkje haldast i hendene. Kva er eg?",
+      "svar2": "Kjærleik / kjærleiken / kjærleika / kjærlighet / kjærligheten",
+      "gaate3": "Eg er noko me har skapt heilt sidan me møttest, og noko me kjem til å skapa mykje meir av. Kva er eg?",
+      "svar3": "Minner / minne / minna / minnene / minnar",
+      "etter": "Når du har funne alle tre svara, veit du tre av dei tinga som betyr aller mest for meg når det kjem til oss. ❤️",
+      "beskjed": "Tida med deg, kjærleiken me deler og alle minnene me skapar er noko av det finaste eg har. Eg elske deg, Kristine ❤️",
+      "bilete": "bilete/luke-05-1796422218011.jpg",
+      "bildetekst": "8. oktober 2023"
     },
     "6": {
       "type": "song",
