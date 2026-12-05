@@ -53,12 +53,16 @@
       "bildetekst": "8. oktober 2023"
     },
     "6": {
-      "type": "song",
-      "tittel": "Ein song til deg",
+      "type": "melding",
+      "tittel": "KRISTINE",
       "songtittel": "[Songtittel]",
       "artist": "[Artist]",
       "url": "",
-      "tekst": "Høyr på denne i kveld.\n\n[Kvifor songen minner deg om ho.]"
+      "tekst": "I dag ville eg laga noko litt anna til deg. Ett kompliment for kvar bokstav i navnet ditt, fordi du fortjene å hørra kor fantastisk du er.❤️",
+      "liste": "K - Kjærleg - du har et så stort og godt hjarta ❤️\nR - Raus - du bryr deg alltid om dei rundt deg\nI - Imponerande - du får til så masse meir enn du trur\nS - Skjønn - både på innsido og utsido 😍\nT - Trygg – du får meg alltid til å føla meg bra\nI - Inspirerande - du får meg til å bli ein betre person\nN - Nydeleg - det finaste smilet eg veit om\nE - Elskverdig - det er umulig å ikkje vera glad i deg ❤️\n",
+      "etter": "Og sjøl om eg kunne skreve hundrevis av fine ord om deg, hadde det fortsatt ikkje vore nok til å beskriva kor masse du betyr for meg. Eg er så heldig som har deg😘",
+      "bildetekst": "7. juli 2024",
+      "bilete": "bilete/luke-06-1796487448379.jpg"
     },
     "7": {
       "type": "melding",
