@@ -82,20 +82,26 @@
       "gjeld": "Når som helst du vil  "
     },
     "9": {
-      "type": "kupong",
-      "tittel": "Frukost på senga",
-      "tekst": "Med alt du likar best. Du treng berre å vakne.",
-      "gjeld": "Ein helgemorgon du vel sjølv"
+      "type": "melding",
+      "tittel": "Dei små tingo",
+      "tekst": "Det er ikkje alltid dei store tingo som betyr mest. Nåken gonger er det berre eit smil fra deg, ein klem, ein liten melding eller at me ligge og kose oss ilag. ❤️\n\nDet er alle dei små tingo du gjer utan å tenka øve det, som får meg til å bli endå meir glad i deg. Eg håpe du vett kor masse du betyr for meg, sjølv på dei heilt vanlege dagane.\n\nDu er favorittpersonen min, Kristine ❤️😘",
+      "gjeld": "Ein helgemorgon du vel sjølv",
+      "bilete": "bilete/luke-09-1796729384133.jpg"
     },
     "10": {
       "type": "melding",
-      "tittel": "Visste du at …",
-      "tekst": "… eg tenkjer på deg mykje oftare enn eg seier?\n\nI dag òg. Akkurat no, faktisk."
+      "tittel": "Tre ting eg aldri blir lei av",
+      "tekst": "I dag vil eg sei deg tre ting eg aldri komme til å bli lei av med deg. ❤️",
+      "liste": "Smile ditt, for det får meg alltid i godt humør.\n\nKlemmane dine, for det finst ingen plass eg heller vil vera enn i armane dine.\n\nÅ vera med deg, uansett om me finne på npke kjekt eller berre slappar av ilag.",
+      "etter": "Og det beste er at eg kunne fortsatt denne lista i evigheiter. ❤️\n\nEg elske deg😘",
+      "bilete": "bilete/luke-10-1796729386851.jpg"
     },
     "11": {
-      "type": "oppgave",
-      "tittel": "Fortel meg noko",
-      "tekst": "Kva er det finaste juleminnet ditt frå då du var lita?\n\nFortel meg det neste gong vi snakkar saman. Eg vil høyre heile historia."
+      "type": "melding",
+      "tittel": "Nåke eg skulle ønska du kunne sjå",
+      "tekst": "Kristine❤️\nAv og til skulle eg ønska du kunne sett deg sjølv gjønom mine auge, berre for ein lito stund.\n\nDå hadde du sett kor nydeleg du er, kor fint smilet ditt er, og kor masse glede du gir meg berre ved å vera deg sjølv.\n\nEg håpar eg klarer å visa deg kvar dag kor spesiell du er for meg. For eg er virkelig utrulig heldig som får kalla deg mi. ❤️\n\nEg elske deg meir enn du anar 😘",
+      "signatur": "",
+      "bilete": "bilete/luke-11-1796729388899.jpg"
     },
     "12": {
       "type": "dikt",
