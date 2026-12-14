@@ -149,3 +149,5 @@ label .hint { margin-top: -2px; }
   .bilete-felt { grid-template-columns: 72px 1fr; }
   .tommel { width: 72px; height: 72px; }
 }
+
+#s-aar { background: transparent; border-color: transparent; color: var(--dempa); padding-left: 0; cursor: default; }

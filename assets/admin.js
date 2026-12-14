@@ -337,7 +337,7 @@
   }
 
   /* Innstillingar */
-  ["s-namn", "s-fra", "s-aar"].forEach((id) => {
+  ["s-namn", "s-fra"].forEach((id) => {
     $(id).addEventListener("input", (e) => {
       const k = e.target.dataset.s;
       data[k] = k === "aar" ? Number(e.target.value) || data.aar : e.target.value;
@@ -472,6 +472,8 @@
         delete ventarBilete[d];
       }
       setStatus(st, "Lagrar tekstane …");
+      const iAar = new Date().getFullYear();
+      if (!(Number(data.aar) >= iAar)) data.aar = iAar;
       const kropp = { message: "Oppdater julekalenderen", content: tilB64(JSON.stringify(data, null, 2) + "\n"), branch: cfg.branch };
       if (sha) kropp.sha = sha;
       const svar = await gh(repoSti() + "/contents/" + FIL, { method: "PUT", body: JSON.stringify(kropp) });

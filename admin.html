@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0a1322">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Julekalender</title>
-<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png?v=9">
-<link rel="stylesheet" href="assets/stil.css?v=9">
-<link rel="stylesheet" href="assets/admin.css?v=9">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png?v=10">
+<link rel="stylesheet" href="assets/stil.css?v=10">
+<link rel="stylesheet" href="assets/admin.css?v=10">
 </head>
 <body class="admin">
 <header class="adm-topp">
@@ -74,7 +74,7 @@
         <div class="rad3">
           <label for="s-namn">Namnet hennar<input id="s-namn" data-s="namn"></label>
           <label for="s-fra">Frå<input id="s-fra" data-s="fra"></label>
-          <label for="s-aar">År<input id="s-aar" data-s="aar" type="number" inputmode="numeric" min="2025" max="2035"></label>
+          <label for="s-aar">År<input id="s-aar" data-s="aar" type="text" readonly tabindex="-1" aria-readonly="true"></label>
         </div>
         <p class="hint">Tom linje i ein tekst gir nytt avsnitt. Skriv [slik] for å merke noko du vil fylle inn seinare. Det syner gult og blir rekna som ikkje ferdig.</p>
       </div>
@@ -103,7 +103,7 @@
 
 <div class="beskjed" id="beskjed" role="status" aria-live="polite"></div>
 
-<script src="assets/kort.js?v=9"></script>
-<script src="assets/admin.js?v=9"></script>
+<script src="assets/kort.js?v=10"></script>
+<script src="assets/admin.js?v=10"></script>
 </body>
 </html>

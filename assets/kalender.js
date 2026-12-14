@@ -25,8 +25,21 @@
   /* ---------- Opna luker blir hugsa i denne nettlesaren ---------- */
   const nokkel = () => "julekalender-" + AAR + "-opna";
   function lesOpna() {
-    try { const r = localStorage.getItem(nokkel()); return new Set(r ? JSON.parse(r) : []); }
-    catch (e) { return new Set(); }
+    try {
+      const r = localStorage.getItem(nokkel());
+      const sett = new Set(r ? JSON.parse(r) : []);
+      /* Hent inn luker som vart opna under eit anna årstal, men berre dei som er opne no */
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === nokkel() || !/^julekalender-\d{4}-opna$/.test(k)) continue;
+        try {
+          JSON.parse(localStorage.getItem(k) || "[]").forEach((d) => {
+            if (d >= 1 && d <= 24 && new Date() >= opningstid(d)) sett.add(d);
+          });
+        } catch (e) { /* hopp over */ }
+      }
+      return sett;
+    } catch (e) { return new Set(); }
   }
   function lagreOpna() {
     try { localStorage.setItem(nokkel(), JSON.stringify([...opna])); } catch (e) { /* privat modus */ }
@@ -461,7 +474,10 @@
       data = K.normaliser(K.STANDARD);
     }
     AAR = data.aar;
+    const no = new Date();
+    if (no.getMonth() === 11 && AAR < no.getFullYear()) AAR = no.getFullYear();
     opna = lesOpna();
+    lagreOpna();
     bygg();
     Sno.start();
     let teljar = 0;
