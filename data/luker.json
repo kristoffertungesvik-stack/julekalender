@@ -136,9 +136,10 @@
       "etter": "Nå er det din tur til å legga til noke. Så kan me kryssa av listo etter kvart som me opplever ting ilag. ❤️"
     },
     "17": {
-      "type": "oppgave",
-      "tittel": "Planar for 2027",
-      "tekst": "Skriv ei liste over fem ting du vil at vi skal gjere saman neste år.\n\nSend ho til meg, så lagar eg mi eiga. Så samanliknar vi."
+      "type": "melding",
+      "tittel": "Du og eg som gamle",
+      "tekst": "Eg synst det er litt koselig å tenka på kossen me komme til å vera når me blir gamle. Tenk å sitta der med grått hår og mimra tilbake til då me møttest som konfirmantar.\n\nForhåpentlegvis ler me fortsatt av dei same dumme tingo, erte kvarandre og er lika glad i kvarandre som nå.\n\nDa hadde vore ganske fint. ❤️",
+      "bilete": "bilete/luke-17-1797462536764.jpg"
     },
     "18": {
       "type": "song",
