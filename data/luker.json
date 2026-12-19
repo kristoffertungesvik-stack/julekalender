@@ -151,8 +151,10 @@
     },
     "19": {
       "type": "melding",
-      "tittel": "Første gong eg såg deg",
-      "tekst": "[Kva du tenkte første gongen du såg ho.]"
+      "tittel": "Viss eg fekk tre ønske",
+      "tekst": "Viss eg fekk tre ønske, hadde eg ønska meg:\n\nDa hadde vore meir enn nok for meg. ❤️",
+      "liste": "At du alltid har da bra.\nAt me får oppleva masse kjekt ilag.\nAt me aldri sluttar å ha da morosamt med kvarandre.",
+      "etter": "Det hadde vore meir enn nok for meg. ❤️"
     },
     "20": {
       "type": "kupong",
