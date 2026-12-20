@@ -165,7 +165,8 @@
     "21": {
       "type": "melding",
       "tittel": "Den mørkaste dagen",
-      "tekst": "I dag er den kortaste dagen i året.\n\nFrå no av blir det litt lysare kvar dag. Litt slik er det å vere saman med deg."
+      "tekst": "I dag er den kortaste og mørkaste dagen i året.\n\nFrå nå av blir det litt lysare kvar dag. Litt sånn er det å vere ilag med deg.",
+      "bilete": "bilete/luke-21-1797801648712.jpg"
     },
     "22": {
       "type": "minne",
