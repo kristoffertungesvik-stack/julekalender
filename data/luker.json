@@ -177,8 +177,9 @@
     },
     "23": {
       "type": "melding",
-      "tittel": "Berre éi luke att",
-      "tekst": "I morgon er det julaftan.\n\n[Kva de skal gjere i jula, eller kor mykje du gler deg til å sjå ho.]"
+      "tittel": "Alt eg glede meg til",
+      "tekst": "Eg glede meg ikkje berre til dei store tingo me skal oppleva ilag. Eg glede meg like masse til å våkna ved sido di, laga middag sammen, handla mat og ligga på sofaen etter ein lang dag.\n\nEg glede meg til ein framtid der dei små, heilt vanlige tingo blir ein del av livet vårt sammen.\n\nFor det er ikkje nødvendigvis ka me gjer som betyr mest, men at eg får gjer det med deg. ❤️",
+      "bilete": "bilete/luke-23-1797887796067.jpg"
     },
     "24": {
       "type": "brev",
