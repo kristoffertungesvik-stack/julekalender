@@ -102,7 +102,123 @@
         [[84, 0], [88, 0.09], [91, 0.18]].forEach(([n, d]) => celesta(c, m, t + d, n, 0.8));
       } catch (e) { /* lyd ikkje tilgjengeleg */ }
     }
-    return { klar, melodi, bjoller, rett };
+    /* ---------- Bakgrunnsmusikk ---------- */
+    function bass(c, ut, t, midi, styrke) {
+      const f = hz(midi);
+      tone(c, ut, t, f, 1.8, 0.32 * styrke);
+      tone(c, ut, t, f * 2, 0.7, 0.07 * styrke);
+    }
+    /* [midi, lengd i åttedelar]; akkord = basstone for kvar takt */
+    const SPELEDAASE = {
+      "glade-jul": {
+        takt: 0.25, takter: 6, oktav: 12,
+        melodi: [[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],
+                 [69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],
+                 [74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,3],[67,1],[64,2],[67,3],[65,1],[62,2],[60,12]],
+        akkord: [48,48,48,48,43,43,48,48,41,48,48,48,41,48,48,48,43,43,48,48,48,43,48,48]
+      },
+      "bjolleklang": {
+        takt: 0.21, takter: 8, oktav: 0,
+        melodi: [[76,2],[76,2],[76,4],[76,2],[76,2],[76,4],[76,2],[79,2],[72,3],[74,1],[76,8],
+                 [77,2],[77,2],[77,3],[77,1],[77,2],[76,2],[76,2],[76,1],[76,1],[76,2],[74,2],[74,2],[76,2],[74,4],[79,4],
+                 [76,2],[76,2],[76,4],[76,2],[76,2],[76,4],[76,2],[79,2],[72,3],[74,1],[76,8],
+                 [77,2],[77,2],[77,2],[77,2],[77,2],[76,2],[76,2],[76,1],[76,1],[79,2],[79,2],[77,2],[74,2],[72,8]],
+        akkord: [48,48,48,48,41,48,50,43,48,48,48,48,41,48,43,48]
+      }
+    };
+    function tona(ut, sluttVerdi, sek) {
+      const c = ctx, n = c.currentTime;
+      ut.gain.cancelScheduledValues(n);
+      ut.gain.setValueAtTime(Math.max(0.0001, ut.gain.value), n);
+      ut.gain.exponentialRampToValueAtTime(Math.max(0.0001, sluttVerdi), n + sek);
+    }
+    function speledaase(namn) {
+      const c = klar();
+      const song = SPELEDAASE[namn];
+      if (!c || !song) return null;
+      const ut = c.createGain();
+      ut.gain.value = 0.0001;
+      ut.connect(c.destination);
+      tona(ut, 0.24, 2.5);
+      const hendingar = [];
+      let t = 0;
+      song.melodi.forEach(([n, l]) => { hendingar.push({ t, n: n + song.oktav, s: 0.8 }); t += l; });
+      const lengd = t;
+      song.akkord.forEach((b, i) => {
+        hendingar.push({ t: i * song.takter, n: b, s: 1, bass: true });
+        hendingar.push({ t: i * song.takter + song.takter / 2, n: b + 7, s: 0.6, bass: true });
+      });
+      hendingar.sort((a, b) => a.t - b.t);
+      let start = c.currentTime + 0.3, idx = 0, runde = 0, aktiv = true, pausa = false;
+      const tidFor = (i, r) => start + (r * lengd + hendingar[i].t) * song.takt;
+      function planlegg() {
+        if (!aktiv || pausa) return;
+        const horisont = c.currentTime + 1.2;
+        for (let vakt = 0; vakt < 400; vakt++) {
+          const tid = tidFor(idx, runde);
+          if (tid > horisont) break;
+          const h = hendingar[idx];
+          if (tid > c.currentTime - 0.05) (h.bass ? bass : celesta)(c, ut, tid, h.n, h.s);
+          idx++;
+          if (idx >= hendingar.length) { idx = 0; runde++; }
+        }
+      }
+      const tikk = setInterval(planlegg, 200);
+      planlegg();
+      return {
+        stopp() {
+          aktiv = false;
+          clearInterval(tikk);
+          tona(ut, 0.0001, 1.2);
+          setTimeout(() => { try { ut.disconnect(); } catch (e) { /* ok */ } }, 1500);
+        },
+        pause() { pausa = true; tona(ut, 0.0001, 0.35); },
+        fortset() {
+          if (!aktiv) return;
+          klar();
+          pausa = false;
+          start = c.currentTime + 0.25 - (runde * lengd + hendingar[idx].t) * song.takt;
+          tona(ut, 0.24, 1);
+          planlegg();
+        },
+        spelar: () => aktiv && !pausa
+      };
+    }
+    function lydfil(url) {
+      const c = klar();
+      if (!c) return null;
+      const ut = c.createGain();
+      ut.gain.value = 0.0001;
+      ut.connect(c.destination);
+      let buf = null, src = null, offset = 0, startTid = 0, aktiv = true, pausa = false;
+      function spel() {
+        if (!buf || !aktiv || pausa) return;
+        src = c.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(ut);
+        startTid = c.currentTime - offset;
+        src.start(0, offset % buf.duration);
+        tona(ut, 0.85, 1.5);
+      }
+      function stoppKjelde() {
+        const s = src;
+        src = null;
+        if (s) setTimeout(() => { try { s.stop(); } catch (e) { /* ok */ } }, 450);
+      }
+      fetch(url)
+        .then((r) => r.arrayBuffer())
+        .then((ab) => new Promise((ok, feil) => c.decodeAudioData(ab, ok, feil)))
+        .then((b) => { buf = b; spel(); })
+        .catch(() => { /* fila kunne ikkje lesast */ });
+      return {
+        stopp() { aktiv = false; tona(ut, 0.0001, 1); stoppKjelde(); setTimeout(() => { try { ut.disconnect(); } catch (e) { /* ok */ } }, 1300); },
+        pause() { pausa = true; if (src) { offset = c.currentTime - startTid; tona(ut, 0.0001, 0.35); stoppKjelde(); } },
+        fortset() { if (!aktiv) return; klar(); pausa = false; spel(); },
+        spelar: () => aktiv && !pausa
+      };
+    }
+    return { klar, melodi, bjoller, rett, speledaase, lydfil };
   })();
 
   /* ---------- Animasjon ---------- */

@@ -13,6 +13,7 @@
   let sha = null;
   let ulagra = false;
   const ventarBilete = {};   // dag -> dataURL som ikkje er lasta opp enno
+  const ventarLyd = {};      // dag -> { data, ending, namn } som ikkje er lasta opp enno
   const bileteCache = {};    // sti -> dataURL, for førehandsvising rett etter opplasting
 
   /* Felta som syner for kvar type */
@@ -52,7 +53,13 @@
     ],
     brev: [
       { k: "tekst", l: "Brevet", t: "area", rader: 12 },
-      { k: "signatur", l: "Signatur", t: "input" }
+      { k: "signatur", l: "Signatur", t: "input" },
+      { k: "musikk", l: "Bakgrunnsmusikk", t: "select", val: [["", "Ingen musikk"], ["glade-jul", "Speledåse: Glade jul"], ["bjolleklang", "Speledåse: Bjelleklang"], ["fil", "Eiga lydfil"], ["spotify", "Spotify-song (ho trykkjer play)"]],
+        hint: "Speledåse og eiga lydfil startar av seg sjølv når brevet blir opna. Ho kan ta pause med knappen øvst i brevet." },
+      { k: "musikkfil", l: "Lydfil (berre for «Eiga lydfil»)", t: "lydfil",
+        hint: "MP3 eller M4A, helst under 10 MB. Repoet er offentleg, så bruk berre lyd du har lov å dele, til dømes eit eige opptak." },
+      { k: "musikktittel", l: "Namn på musikken (berre for «Eiga lydfil»)", t: "input" },
+      { k: "musikkurl", l: "Spotify-lenkje (berre for «Spotify-song»)", t: "input", hint: "Spotify kan ikkje starte av seg sjølv. Ho får ein spelar øvst i brevet." }
     ]
   };
 
@@ -247,6 +254,18 @@
   function felt(d, f, verdi) {
     const id = "f" + d + "-" + f.k;
     const hint = f.hint ? '<span class="hint">' + K.esc(f.hint) + "</span>" : "";
+    if (f.t === "select") {
+      return '<label for="' + id + '">' + K.esc(f.l) + hint + '<select id="' + id + '" data-k="' + f.k + '">' +
+        f.val.map(([v, t]) => '<option value="' + K.esc(v) + '"' + ((verdi || "") === v ? " selected" : "") + ">" + K.esc(t) + "</option>").join("") +
+        "</select></label>";
+    }
+    if (f.t === "lydfil") {
+      const namn = ventarLyd[d] ? ventarLyd[d].namn + " (ikkje lagra enno)" : (verdi ? String(verdi).split("/").pop() : "Inga fil valt");
+      return '<div class="lydfil-felt"><span class="lydfil-tittel">' + K.esc(f.l) + "</span>" + hint +
+        '<div class="bilete-knappar"><label class="knapp-sekundar fil-knapp" for="' + id + '"><span>Vel lydfil</span><input type="file" id="' + id + '" accept="audio/*,.mp3,.m4a,.aac,.wav" data-handling="lydfil"></label>' +
+        '<button type="button" class="knapp-tekst" data-handling="fjern-lyd"' + (verdi || ventarLyd[d] ? "" : " hidden") + ">Fjern</button></div>" +
+        '<span class="lydfil-namn">' + K.esc(namn) + "</span></div>";
+    }
     const kontroll = f.t === "area"
       ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="' + (f.rader || 3) + '">' + K.esc(verdi || "") + "</textarea>"
       : '<input id="' + id + '" data-k="' + f.k + '" value="' + K.esc(verdi || "") + '"' + (f.k === "url" ? ' inputmode="url" autocapitalize="off" spellcheck="false"' : "") + ">";
@@ -363,6 +382,21 @@
       data.luker[d].type = e.target.value;
       byggTypefelt(d);
       endra(d);
+    } else if (e.target.dataset.handling === "lydfil") {
+      const fil = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!fil) return;
+      if (fil.size > 25 * 1024 * 1024) { visBeskjed("Lydfila er for stor. Vel ei fil under 25 MB."); return; }
+      const ending = ((fil.name.match(/\.(mp3|m4a|aac|wav|ogg)$/i) || [])[1] || (fil.type.includes("mpeg") ? "mp3" : "m4a")).toLowerCase();
+      const r = new FileReader();
+      r.onload = () => {
+        ventarLyd[d] = { data: String(r.result).split(",")[1], ending, namn: fil.name };
+        data.luker[d].musikk = "fil";
+        byggTypefelt(d);
+        endra(d);
+      };
+      r.onerror = () => visBeskjed("Kunne ikkje lese lydfila.");
+      r.readAsDataURL(fil);
     } else if (e.target.dataset.handling === "fil") {
       const fil = e.target.files && e.target.files[0];
       e.target.value = "";
@@ -380,6 +414,13 @@
     const knapp = e.target.closest("[data-handling]");
     if (!knapp || knapp.dataset.handling === "fil") return;
     const d = Number(knapp.closest(".dag").dataset.dag);
+    if (knapp.dataset.handling === "fjern-lyd") {
+      delete ventarLyd[d];
+      data.luker[d].musikkfil = "";
+      byggTypefelt(d);
+      endra(d);
+      return;
+    }
     if (knapp.dataset.handling === "fjern-bilete") {
       delete ventarBilete[d];
       data.luker[d].bilete = "";
@@ -470,6 +511,16 @@
         bileteCache[sti] = ventarBilete[d];
         data.luker[d].bilete = sti;
         delete ventarBilete[d];
+      }
+      for (const d of Object.keys(ventarLyd)) {
+        setStatus(st, "Lastar opp lydfila til luke " + d + " … Det kan ta litt tid.");
+        const sti = "lyd/luke-" + pad(d) + "-" + Date.now() + "." + ventarLyd[d].ending;
+        await gh(repoSti() + "/contents/" + sti, {
+          method: "PUT",
+          body: JSON.stringify({ message: "Musikk til luke " + d, content: ventarLyd[d].data, branch: cfg.branch })
+        });
+        data.luker[d].musikkfil = sti;
+        delete ventarLyd[d];
       }
       setStatus(st, "Lagrar tekstane …");
       const iAar = new Date().getFullYear();

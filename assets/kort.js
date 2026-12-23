@@ -46,7 +46,7 @@
     kupong: ["tittel", "tekst", "gjeld"],
     oppgave: ["tittel", "tekst"],
     song: ["tittel", "songtittel", "artist", "url", "tekst"],
-    brev: ["tittel", "tekst", "signatur", "bildetekst"],
+    brev: ["tittel", "tekst", "signatur", "bildetekst", "musikktittel", "musikkurl"],
     gaate: ["tittel", "tekst", "gaate1", "svar1", "gaate2", "svar2", "gaate3", "svar3", "gaate4", "svar4", "gaate5", "svar5", "etter", "beskjed"]
   };
 
@@ -335,6 +335,23 @@
     }
   });
 
+  /* Bakgrunnsmusikk i julebrevet */
+  const MUSIKKNAMN = { "glade-jul": "Glade jul", "bjolleklang": "Bjelleklang" };
+  function musikkHtml(l) {
+    if (!l.musikk) return "";
+    if (l.musikk === "spotify") {
+      const embed = spotifyEmbed(l.musikkurl);
+      return embed ? '<p class="gruppe-tittel musikk-tittel">Trykk play, og les med musikk</p><iframe class="spotify" src="' + esc(embed) + '" title="Musikk til brevet" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>' : "";
+    }
+    const namn = l.musikk === "fil" ? (l.musikkfil ? (l.musikktittel || "Musikk") : "") : MUSIKKNAMN[l.musikk];
+    if (!namn) return "";
+    return '<button type="button" class="musikk-knapp" aria-pressed="false" aria-label="Spel eller pause musikken">' +
+      '<span class="musikk-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<span class="musikk-namn">' + esc(namn) + "</span>" +
+      '<span class="musikk-status">Spel</span>' +
+    "</button>";
+  }
+
   /* Lagar HTML-innhaldet i arket for éi luke. o = { fra, utkast, bileteSrc } */
   function innhald(dag, l, o) {
     o = o || {};
@@ -401,6 +418,7 @@
         h += avsnitt(l.tekst) + gaateHtml(dag, l, o);
         break;
       case "brev":
+        h = PYNTESTREK + musikkHtml(l) + bilete(l, o);
         h += '<div class="brev">' + avsnitt(l.tekst) + (l.signatur ? '<p class="signatur">' + svg(IKON.melding, "hjarte", 1.8) + "<span>" + fyll(l.signatur) + "</span></p>" : "") + "</div>";
         break;
     }

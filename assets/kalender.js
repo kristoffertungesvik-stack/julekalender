@@ -225,6 +225,7 @@
   /* ---------- Opne ei luke ---------- */
   function trykk(d, knapp) {
     if (animerer) return;
+    if (window.Lyd) window.Lyd.klar();
     if (!opna.has(d) && !erOpen(d)) {
       visBeskjed("Luke " + d + " opnar " + d + ". desember kl. 07.00");
       vibrer([10, 40, 10]);
@@ -296,8 +297,51 @@
     $("ark-nav").hidden = !forre && !neste;
   }
 
+  /* ---------- Bakgrunnsmusikk i julebrevet ---------- */
+  let musikk = null, visDag = null, musikkTid = null;
+  function harMusikk(l) {
+    return l && l.type === "brev" && (l.musikk === "glade-jul" || l.musikk === "bjolleklang" || (l.musikk === "fil" && l.musikkfil));
+  }
+  function startMusikk(d) {
+    stoppMusikk();
+    const l = luke(d);
+    if (!harMusikk(l) || !window.Lyd) return;
+    musikk = l.musikk === "fil" ? window.Lyd.lydfil(l.musikkfil) : window.Lyd.speledaase(l.musikk);
+    oppdaterMusikkKnapp();
+  }
+  function stoppMusikk() {
+    clearTimeout(musikkTid);
+    if (musikk) { musikk.stopp(); musikk = null; }
+    oppdaterMusikkKnapp();
+  }
+  function planleggMusikk(d, ventMs) {
+    clearTimeout(musikkTid);
+    if (!harMusikk(luke(d))) return;
+    musikkTid = setTimeout(() => { if (visDag === d && !$("slor").hidden) startMusikk(d); }, ventMs);
+  }
+  function oppdaterMusikkKnapp() {
+    const k = document.querySelector(".musikk-knapp");
+    if (!k) return;
+    const spelar = !!(musikk && musikk.spelar());
+    k.classList.toggle("spelar", spelar);
+    k.setAttribute("aria-pressed", String(spelar));
+    k.querySelector(".musikk-status").textContent = spelar ? "Pause" : "Spel";
+  }
+  document.addEventListener("click", (e) => {
+    const k = e.target.closest(".musikk-knapp");
+    if (!k || visDag === null) return;
+    if (window.Lyd) window.Lyd.klar();
+    clearTimeout(musikkTid);
+    if (!musikk) startMusikk(visDag);
+    else if (musikk.spelar()) musikk.pause();
+    else musikk.fortset();
+    oppdaterMusikkKnapp();
+  });
+
   function visArk(d) {
     fyllArk(d);
+    visDag = d;
+    planleggMusikk(d, 1500);
     const slor = $("slor");
     const ark = $("ark");
     ark.style.setProperty("--dra", "0px");
@@ -316,6 +360,10 @@
 
   function bytArk(d, retning) {
     if (!d) return;
+    if (window.Lyd) window.Lyd.klar();
+    stoppMusikk();
+    visDag = Number(d);
+    planleggMusikk(Number(d), 500);
     const inn = $("ark-inn");
     inn.style.setProperty("--byt-fra", retning < 0 ? "-18px" : "18px");
     inn.classList.remove("byt");
@@ -329,6 +377,8 @@
   function lukk() {
     const slor = $("slor");
     if (slor.hidden) return;
+    stoppMusikk();
+    visDag = null;
     slor.classList.remove("vis");
     $("ark").style.setProperty("--dra", "0px");
     setTimeout(() => {

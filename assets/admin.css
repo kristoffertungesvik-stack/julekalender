@@ -151,3 +151,6 @@ label .hint { margin-top: -2px; }
 }
 
 #s-aar { background: transparent; border-color: transparent; color: var(--dempa); padding-left: 0; cursor: default; }
+.lydfil-felt { display: grid; gap: 6px; }
+.lydfil-tittel { font-size: .84rem; font-weight: 600; color: var(--dempa); }
+.lydfil-namn { font-size: .9rem; color: var(--blekk); word-break: break-all; }
